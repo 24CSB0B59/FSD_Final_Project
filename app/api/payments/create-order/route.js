@@ -41,6 +41,19 @@ export async function POST(req) {
       return NextResponse.json({ error: "Event not found." }, { status: 404 });
     }
 
+    const db = await getDb();
+    const existingBooking = await db.collection("bookings").findOne({
+      eventId: new ObjectId(eventId),
+      userId: session.user.id,
+      status: "confirmed",
+    });
+    if (existingBooking) {
+      return NextResponse.json(
+        { error: "You have already booked a slot for this event." },
+        { status: 400 }
+      );
+    }
+
     const walkIn = isWalkInRegistration(event.spots);
     const price = getTicketPrice(ticketType, walkIn);
 
@@ -130,7 +143,6 @@ export async function POST(req) {
       );
     }
 
-    const db = await getDb();
     await db.collection("payments").insertOne({
       eventId: new ObjectId(eventId),
       eventTitle: event.title,

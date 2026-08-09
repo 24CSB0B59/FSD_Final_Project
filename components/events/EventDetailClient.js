@@ -6,7 +6,7 @@ import EventDetailMain from "@/components/events/EventDetailMain";
 import ReservationTimer from "@/components/events/ReservationTimer";
 import { formatSpots, isNumericSpots } from "@/lib/format-spots";
 
-export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradientClass, icon }) {
+export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradientClass, icon, alreadyBooked = false }) {
   const numericSpots = isNumericSpots(event.spots);
   const [spots, setSpots] = useState(event.spots);
   const [reservationId, setReservationId] = useState(null);
@@ -55,6 +55,11 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
   }, [event.id]);
 
   useEffect(() => {
+    if (alreadyBooked) {
+      setLoadingHold(false);
+      return;
+    }
+
     if (!numericSpots) {
       setLoadingHold(false);
       return;
@@ -176,11 +181,12 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
           spotsLabel={spotsLabel}
           isWalkIn={isWalkIn}
           ticketPrices={ticketPrices}
-          requiresHold={numericSpots && !isWalkIn}
+          requiresHold={numericSpots && !isWalkIn && !alreadyBooked}
           reservationId={holdExpired ? null : reservationId}
           holdExpired={holdExpired}
           soldOut={soldOut && !reservationId}
           onBooked={handleBooked}
+          alreadyBooked={alreadyBooked}
         />
       </div>
     </div>

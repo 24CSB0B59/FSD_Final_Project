@@ -5,6 +5,9 @@ import EventDetailClient from "@/components/events/EventDetailClient";
 import { getEventById } from "@/lib/events";
 import { isWalkInRegistration } from "@/lib/event-registration";
 import { TICKET_PRICES } from "@/lib/ticket-pricing";
+import { auth } from "@/auth";
+import { getDb } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 
 const CATEGORY_STYLES = {
   Academic: "from-navy/80 to-navy-deep/90",
@@ -46,6 +49,18 @@ export default async function EventDetailPage({ params }) {
   const icon = CATEGORY_ICONS[event.category] ?? "📅";
   const isWalkIn = isWalkInRegistration(event.spots);
 
+  const session = await auth();
+  let alreadyBooked = false;
+  if (session?.user?.id && event) {
+    const db = await getDb();
+    const booking = await db.collection("bookings").findOne({
+      eventId: new ObjectId(event.id),
+      userId: session.user.id,
+      status: "confirmed",
+    });
+    alreadyBooked = !!booking;
+  }
+
   return (
     <PageShell>
       <article className="px-5 py-10 lg:px-8 lg:py-14">
@@ -65,6 +80,7 @@ export default async function EventDetailPage({ params }) {
               ticketPrices={TICKET_PRICES}
               gradientClass={gradientClass}
               icon={icon}
+              alreadyBooked={alreadyBooked}
             />
           </div>
         </div>

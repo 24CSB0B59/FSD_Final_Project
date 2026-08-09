@@ -44,6 +44,7 @@ export default function EventBookingPanel({
   holdExpired = false,
   soldOut = false,
   onBooked,
+  alreadyBooked = false,
 }) {
   const { data: session, status } = useSession();
   const [ticketType, setTicketType] = useState("student");
@@ -345,6 +346,31 @@ export default function EventBookingPanel({
     setPaymentNotice("");
   }
 
+  if (alreadyBooked) {
+    return (
+      <aside className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
+        <div className="rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-4 py-5 text-center">
+          <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
+            You're Registered
+          </p>
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            You have already booked a spot for <strong>{eventTitle}</strong>.
+          </p>
+          <p className="mt-2 text-xs text-[var(--text-muted)]">
+            Each account is limited to one booking per event.
+          </p>
+        </div>
+        <Button
+          variant="primary"
+          className="mt-6 w-full !rounded-xl text-center flex items-center justify-center"
+          href="/dashboard"
+        >
+          Go to My Bookings
+        </Button>
+      </aside>
+    );
+  }
+
   if (booked) {
     return (
       <aside className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
@@ -387,12 +413,11 @@ export default function EventBookingPanel({
           </Button>
         )}
         <Button
-          type="button"
           variant="outline"
-          className="mt-4 w-full !rounded-xl"
-          onClick={resetBooking}
+          className="mt-4 w-full !rounded-xl text-center flex items-center justify-center"
+          href="/dashboard"
         >
-          Book another spot
+          Go to My Bookings
         </Button>
         <canvas ref={passCanvasRef} className="hidden" />
       </aside>

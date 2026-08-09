@@ -1,7 +1,12 @@
+"use client";
+
+import { useSession } from "next-auth/react";
 import Button from "@/components/ui/Button";
 import HeroVisual from "@/components/home/HeroVisual";
 
 export default function Hero() {
+  const { data: session } = useSession();
+
   return (
     <section className="relative overflow-hidden px-5 pb-16 pt-12 lg:px-8 lg:pt-20">
       <div
@@ -42,9 +47,15 @@ export default function Hero() {
             </p>
 
             <div className="animate-fade-up stagger-4 mt-10 flex flex-wrap items-center gap-4">
-              <Button variant="primary" href="/signup">
-                Get started free
-              </Button>
+              {session?.user ? (
+                <Button variant="primary" href="/dashboard">
+                  Go to Dashboard
+                </Button>
+              ) : (
+                <Button variant="primary" href="/signup">
+                  Get started free
+                </Button>
+              )}
               <Button variant="outline" href="/#events">
                 Browse events
               </Button>

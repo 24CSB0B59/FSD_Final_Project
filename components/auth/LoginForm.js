@@ -11,9 +11,17 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
+  const urlError = searchParams.get("error");
+  const initialError =
+    urlError === "OAuthAccountNotLinked"
+      ? "An account with this email already exists via Password login. You can now sign in with Google or Password."
+      : urlError
+        ? "Authentication failed. Please try again."
+        : "";
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e) {

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { getDb } from "@/lib/mongodb";
+import { ObjectId } from "mongodb";
 import { getEventById } from "@/lib/events";
 import { isWalkInRegistration } from "@/lib/event-registration";
 import { getTicketPrice, requiresPayment } from "@/lib/ticket-pricing";
@@ -35,6 +37,16 @@ export async function POST(req) {
     const event = await getEventById(eventId);
     if (!event) {
       return NextResponse.json({ error: "Event not found." }, { status: 404 });
+    }
+
+    const db = await getDb();
+    const existingBooking = await db.collection("bookings").findOne({
+      eventId: new ObjectId(eventId),
+      userId: session.user.id,
+      status: "confirmed",
+    });
+    if (existingBooking) {
+      return NextResponse.json({ error: "You have already booked a slot for this event." }, { status: 400 });
     }
 
     const walkIn = isWalkInRegistration(event.spots);
