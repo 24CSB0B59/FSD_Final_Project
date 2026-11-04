@@ -22,9 +22,14 @@ export function ThemeProvider({ children }) {
     const stored = localStorage.getItem(STORAGE_KEY);
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const initial = stored === "dark" || stored === "light" ? stored : prefersDark ? "dark" : "light";
-    setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
-    setMounted(true);
+
+    const timer = setTimeout(() => {
+      setTheme(initial);
+      setMounted(true);
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, []);
 
   const toggleTheme = useCallback(() => {

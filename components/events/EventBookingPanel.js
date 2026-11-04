@@ -351,7 +351,7 @@ export default function EventBookingPanel({
       <aside className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
         <div className="rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-4 py-5 text-center">
           <p className="font-display text-lg font-semibold text-[var(--text-primary)]">
-            You're Registered
+            You&apos;re Registered
           </p>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             You have already booked a spot for <strong>{eventTitle}</strong>.
@@ -614,3 +614,4 @@ export default function EventBookingPanel({
     </aside>
   );
 }
+

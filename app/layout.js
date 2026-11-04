@@ -1,5 +1,4 @@
 import { Playfair_Display, Source_Sans_3 } from "next/font/google";
-import Script from "next/script";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import AuthSessionProvider from "@/components/providers/SessionProvider";
 import "./globals.css";
@@ -32,8 +31,10 @@ export default function RootLayout({ children }) {
       suppressHydrationWarning
       className={`${playfair.variable} ${sourceSans.variable} h-full antialiased`}
     >
+      <head>
+        <script src="/theme-init.js" />
+      </head>
       <body className="min-h-full flex flex-col">
-        <Script src="/theme-init.js" strategy="beforeInteractive" />
         <ThemeProvider>
           <AuthSessionProvider>{children}</AuthSessionProvider>
         </ThemeProvider>

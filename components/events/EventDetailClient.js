@@ -6,17 +6,25 @@ import EventDetailMain from "@/components/events/EventDetailMain";
 import ReservationTimer from "@/components/events/ReservationTimer";
 import { formatSpots, isNumericSpots } from "@/lib/format-spots";
 
-export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradientClass, icon, alreadyBooked = false }) {
+export default function EventDetailClient({
+  event,
+  isWalkIn,
+  ticketPrices,
+  gradientClass,
+  icon,
+  alreadyBooked = false,
+}) {
   const numericSpots = isNumericSpots(event.spots);
   const [spots, setSpots] = useState(event.spots);
+  const [isBooked, setIsBooked] = useState(alreadyBooked);
   const [reservationId, setReservationId] = useState(null);
   const [expiresAt, setExpiresAt] = useState(null);
   const [holdExpired, setHoldExpired] = useState(false);
   const [soldOut, setSoldOut] = useState(numericSpots && event.spots < 1);
   const [reserveError, setReserveError] = useState("");
-  const [loadingHold, setLoadingHold] = useState(numericSpots);
+  const [loadingHold, setLoadingHold] = useState(numericSpots && !alreadyBooked);
 
-  const bookedRef = useRef(false);
+  const bookedRef = useRef(alreadyBooked);
   const releasedRef = useRef(false);
   const reservationIdRef = useRef(null);
 
@@ -37,6 +45,9 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
   }, []);
 
   const refreshAvailability = useCallback(async () => {
+    if (bookedRef.current) {
+      return;
+    }
     const res = await fetch(`/api/events/${event.id}/availability`);
     if (!res.ok) {
       return;
@@ -51,17 +62,14 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
       setExpiresAt(data.expiresAt);
       setHoldExpired(false);
       releasedRef.current = false;
+    } else if (!bookedRef.current) {
+      setReservationId(null);
+      setExpiresAt(null);
     }
   }, [event.id]);
 
   useEffect(() => {
-    if (alreadyBooked) {
-      setLoadingHold(false);
-      return;
-    }
-
-    if (!numericSpots) {
-      setLoadingHold(false);
+    if (alreadyBooked || isBooked || !numericSpots) {
       return;
     }
 
@@ -118,7 +126,7 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
         releaseHold(id);
       }
     };
-  }, [event.id, numericSpots, refreshAvailability, releaseHold]);
+  }, [event.id, numericSpots, alreadyBooked, isBooked, refreshAvailability, releaseHold]);
 
   const handleExpired = useCallback(() => {
     setHoldExpired(true);
@@ -129,10 +137,29 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
     refreshAvailability();
   }, [releaseHold, refreshAvailability]);
 
-  const handleBooked = useCallback(() => {
+  const handleBooked = useCallback(async () => {
     bookedRef.current = true;
     releasedRef.current = true;
-  }, []);
+    setIsBooked(true);
+    setReservationId(null);
+    setExpiresAt(null);
+    setHoldExpired(false);
+    setLoadingHold(false);
+    setReserveError("");
+
+    try {
+      const res = await fetch(`/api/events/${event.id}/availability`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.numericSpots) {
+          setSpots(data.spots);
+          setSoldOut(data.spots < 1);
+        }
+      }
+    } catch {
+      setSpots((prev) => (typeof prev === "number" ? Math.max(0, prev - 1) : prev));
+    }
+  }, [event.id]);
 
   const spotsLabel = formatSpots(spots);
 
@@ -146,11 +173,11 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
       />
 
       <div className="space-y-4">
-        {loadingHold && (
+        {loadingHold && !isBooked && (
           <p className="text-sm text-[var(--text-muted)]">Reserving your spot…</p>
         )}
 
-        {reserveError && !soldOut && (
+        {reserveError && !soldOut && !isBooked && (
           <p
             role="alert"
             className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-2 text-sm text-[var(--accent)]"
@@ -159,17 +186,17 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
           </p>
         )}
 
-        {soldOut && !reservationId && (
+        {soldOut && !reservationId && !isBooked && (
           <p className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm text-[var(--text-secondary)]">
             Sold out — no spots available right now.
           </p>
         )}
 
-        {numericSpots && expiresAt && !holdExpired && reservationId && (
+        {!isBooked && numericSpots && expiresAt && !holdExpired && reservationId && (
           <ReservationTimer expiresAt={expiresAt} onExpired={handleExpired} />
         )}
 
-        {holdExpired && (
+        {!isBooked && holdExpired && (
           <p className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-3 text-sm text-[var(--accent)]">
             Your hold expired. Refresh the page to reserve again if spots are still available.
           </p>
@@ -181,7 +208,7 @@ export default function EventDetailClient({ event, isWalkIn, ticketPrices, gradi
           spotsLabel={spotsLabel}
           isWalkIn={isWalkIn}
           ticketPrices={ticketPrices}
-          requiresHold={numericSpots && !isWalkIn && !alreadyBooked}
+          requiresHold={numericSpots && !isWalkIn && !alreadyBooked && !isBooked}
           reservationId={holdExpired ? null : reservationId}
           holdExpired={holdExpired}
           soldOut={soldOut && !reservationId}
