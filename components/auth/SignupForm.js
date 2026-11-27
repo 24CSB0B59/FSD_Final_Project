@@ -1,15 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signIn, useSession } from "next-auth/react";
 import AuthCard, { AuthInput, AuthSubmit } from "@/components/auth/AuthCard";
 import AuthDivider from "@/components/auth/AuthDivider";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function SignupForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const targetUrl = callbackUrl.startsWith("/") ? callbackUrl : "/";
+
+  const { data: session, status } = useSession();
+
+  // If already logged in (e.g. user pressed back button to reach signup page), immediately redirect away
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      router.replace(targetUrl);
+    }
+  }, [status, session, router, targetUrl]);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -47,12 +58,21 @@ export default function SignupForm() {
         return;
       }
 
-      window.location.href = callbackUrl.startsWith("/") ? callbackUrl : "/";
+      // Replace URL in browser history so pressing Back button won't return to signup
+      window.location.replace(targetUrl);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
+  }
+
+  if (status === "authenticated") {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 text-center">
+        <p className="text-sm text-[var(--text-secondary)]">Redirecting to campus events…</p>
+      </div>
+    );
   }
 
   return (
@@ -114,7 +134,7 @@ export default function SignupForm() {
       <GoogleSignInButton
         label="Sign up with Google"
         disabled={loading}
-        callbackUrl={callbackUrl.startsWith("/") ? callbackUrl : "/"}
+        callbackUrl={targetUrl}
         onStart={() => {
           setError("");
           setLoading(true);

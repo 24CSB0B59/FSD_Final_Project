@@ -65,7 +65,7 @@ export async function POST(req) {
 
     if (isNumericSpots(event.spots) && !walkIn) {
       if (!reservationId || typeof reservationId !== "string") {
-        const active = await getActiveReservationForSession(eventId, browserSessionId);
+        const active = await getActiveReservationForSession(eventId, browserSessionId, session.user.id);
         if (active) {
           reservationId = active._id.toString();
         }
@@ -78,7 +78,7 @@ export async function POST(req) {
         );
       }
 
-      const extended = await extendReservationForPayment(reservationId, browserSessionId);
+      const extended = await extendReservationForPayment(reservationId, browserSessionId, session.user.id);
       if (!extended) {
         return NextResponse.json(
           { error: "Your spot hold expired. Refresh the page to reserve again." },

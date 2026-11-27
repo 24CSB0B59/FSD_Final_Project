@@ -60,26 +60,37 @@ export default function BookingsDashboard({ bookings }) {
 
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "32px sans-serif";
-      ctx.fillText(`Event: ${booking.eventTitle}`, 80, 240);
+      const eventTitleLabel = booking.eventExists === false
+        ? `Event: ${booking.eventTitle} (Cancelled / Removed)`
+        : `Event: ${booking.eventTitle}`;
+      ctx.fillText(eventTitleLabel, 80, 240);
       ctx.fillText(`Ticket: ${booking.ticketTypeLabel}`, 80, 300);
       ctx.fillText(`Pass ID: ${booking.pass.id}`, 80, 360);
       ctx.fillText(`Booked on: ${formatDate(booking.createdAt)}`, 80, 420);
       if (booking.userName || booking.userEmail) {
         ctx.fillText(`Attendee: ${booking.userName || booking.userEmail}`, 80, 480);
       }
+      if (booking.eventExists === false) {
+        ctx.fillStyle = "#f87171";
+        ctx.fillText("Notice: This event has been deleted by organizer", 80, 540);
+      }
 
       const qr = new Image();
       qr.crossOrigin = "anonymous";
       const qrReady = new Promise((resolve, reject) => {
-        qr.onload = resolve;
-        qr.onerror = () => reject(new Error("Could not load QR code."));
+        if (qr.complete && qr.naturalWidth !== 0) {
+          resolve();
+        } else {
+          qr.onload = () => resolve();
+          qr.onerror = () => reject(new Error("Could not load QR code."));
+        }
       });
       qr.src = booking.pass.qrImageUrl;
       await qrReady;
 
       const qrSize = 700;
       const qrX = (canvas.width - qrSize) / 2;
-      const qrY = 560;
+      const qrY = 600;
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
       ctx.drawImage(qr, qrX, qrY, qrSize, qrSize);
@@ -141,26 +152,55 @@ export default function BookingsDashboard({ bookings }) {
         {bookings.map((booking) => (
           <article
             key={booking.id}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-5 shadow-[var(--shadow-lg)]"
+            className={`rounded-2xl border bg-[var(--bg-card)] p-5 shadow-[var(--shadow-lg)] ${
+              booking.eventExists === false
+                ? "border-[var(--accent)]/30 opacity-95"
+                : "border-[var(--border)]"
+            }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
-                  {booking.eventTitle}
-                </h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
+                    {booking.eventTitle}
+                  </h2>
+                  {booking.eventExists === false && (
+                    <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                      This event no longer exists
+                    </span>
+                  )}
+                </div>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">
                   Booked on {formatDate(booking.createdAt)}
                 </p>
               </div>
-              {booking.eventId && (
+
+              {booking.eventExists && booking.eventId ? (
                 <Link
                   href={`/events/${booking.eventId}`}
                   className="text-sm font-medium text-[var(--accent)] hover:underline"
                 >
                   View event
                 </Link>
+              ) : (
+                <span className="text-xs font-medium text-[var(--text-muted)] italic">
+                  Event removed
+                </span>
               )}
             </div>
+
+            {booking.eventExists === false && (
+              <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-2.5 text-xs text-[var(--accent)]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+                <span>
+                  This event was removed by the administrator. It is no longer taking place on campus.
+                </span>
+              </div>
+            )}
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <p className="text-sm text-[var(--text-secondary)]">
@@ -173,7 +213,9 @@ export default function BookingsDashboard({ bookings }) {
               </p>
               <p className="text-sm text-[var(--text-secondary)]">
                 <span className="font-medium text-[var(--text-primary)]">Status:</span>{" "}
-                {booking.status}
+                <span className={booking.eventExists === false ? "font-semibold text-[var(--accent)]" : ""}>
+                  {booking.status}
+                </span>
               </p>
               <p className="text-sm text-[var(--text-secondary)]">
                 <span className="font-medium text-[var(--text-primary)]">Payment:</span>{" "}
@@ -194,6 +236,8 @@ export default function BookingsDashboard({ bookings }) {
                 >
                   {activePassId === booking.pass.id
                     ? "Preparing..."
+                    : booking.eventExists === false
+                    ? "Download Receipt (Cancelled)"
                     : "Download Pass (PNG)"}
                 </Button>
               </div>

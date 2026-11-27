@@ -45,6 +45,7 @@ export default function EventBookingPanel({
   soldOut = false,
   onBooked,
   alreadyBooked = false,
+  onReReserve,
 }) {
   const { data: session, status } = useSession();
   const [ticketType, setTicketType] = useState("student");
@@ -115,8 +116,12 @@ export default function EventBookingPanel({
       const qr = new Image();
       qr.crossOrigin = "anonymous";
       const qrLoaded = new Promise((resolve, reject) => {
-        qr.onload = resolve;
-        qr.onerror = () => reject(new Error("Could not load QR image."));
+        if (qr.complete && qr.naturalWidth !== 0) {
+          resolve();
+        } else {
+          qr.onload = () => resolve();
+          qr.onerror = () => reject(new Error("Could not load QR image."));
+        }
       });
       qr.src = pass.qrImageUrl;
       await qrLoaded;
@@ -210,7 +215,6 @@ export default function EventBookingPanel({
           email: session?.user?.email ?? "",
         },
         theme: { color: "#1e3a5f" },
-        // Razorpay: do not use async handler — verify in .then() after success
         handler(response) {
           setPaymentNotice("Payment received. Confirming booking…");
           verifyPayment(response, formData)
@@ -251,16 +255,20 @@ export default function EventBookingPanel({
       return;
     }
 
-    if (requiresHold && (!reservationId || holdExpired)) {
-      setError(
-        holdExpired
-          ? "Your spot hold expired. Refresh the page to reserve again."
-          : "Waiting for spot reservation…"
-      );
+    if (requiresHold && holdExpired) {
+      if (onReReserve) {
+        onReReserve();
+      }
+      setError("Your spot hold expired. Hold spot again to continue.");
       return;
     }
 
-    if (soldOut) {
+    if (requiresHold && !reservationId) {
+      setError("Waiting for spot reservation…");
+      return;
+    }
+
+    if (soldOut && !reservationId) {
       setError("This event is sold out.");
       return;
     }
@@ -272,7 +280,7 @@ export default function EventBookingPanel({
 
     setShowLoginPrompt(false);
     setSubmitting(true);
-    let bookingSucceeded = false;
+    let keepNotice = false;
 
     const formData = new FormData();
     formData.append("eventId", eventId);
@@ -289,7 +297,6 @@ export default function EventBookingPanel({
         const data = await completeFreeBooking(formData);
         setBookingResult(data);
         setBooked(true);
-        bookingSucceeded = true;
         setStudentIdFile(null);
         onBooked?.();
         return;
@@ -312,7 +319,6 @@ export default function EventBookingPanel({
         const data = await completeFreeBooking(formData);
         setBookingResult(data);
         setBooked(true);
-        bookingSucceeded = true;
         setStudentIdFile(null);
         onBooked?.();
         return;
@@ -321,29 +327,22 @@ export default function EventBookingPanel({
       const data = await openRazorpayCheckout(orderData, formData);
       setBookingResult(data);
       setBooked(true);
-      bookingSucceeded = true;
       setStudentIdFile(null);
       onBooked?.();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong. Please try again.";
       if (message === "Payment cancelled.") {
         setPaymentNotice("Payment window closed. Your spot is still held — try again when ready.");
+        keepNotice = true;
       } else {
         setError(message);
       }
     } finally {
       setSubmitting(false);
-      if (!bookingSucceeded) {
+      if (!keepNotice && !booked) {
         setPaymentNotice("");
       }
     }
-  }
-
-  function resetBooking() {
-    setBooked(false);
-    setBookingResult(null);
-    setError("");
-    setPaymentNotice("");
   }
 
   if (alreadyBooked) {
@@ -438,6 +437,8 @@ export default function EventBookingPanel({
       </aside>
     );
   }
+
+  const isSoldOut = soldOut && !reservationId;
 
   return (
     <aside className="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow-lg)]">
@@ -565,13 +566,13 @@ export default function EventBookingPanel({
         variant="primary"
         className="mt-6 w-full !rounded-xl py-3"
         onClick={handleBookSpot}
-        disabled={isLoading || submitting || soldOut || (requiresHold && (!reservationId || holdExpired))}
+        disabled={isLoading || submitting || isSoldOut || (requiresHold && (!reservationId || holdExpired))}
       >
         {submitting
           ? needsPayment
             ? "Processing…"
             : "Booking…"
-          : soldOut
+          : isSoldOut
             ? "Sold out"
             : requiresHold && holdExpired
               ? "Hold expired"
@@ -614,4 +615,3 @@ export default function EventBookingPanel({
     </aside>
   );
 }
-

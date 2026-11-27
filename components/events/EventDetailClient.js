@@ -1,44 +1,58 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import EventBookingPanel from "@/components/events/EventBookingPanel";
 import EventDetailMain from "@/components/events/EventDetailMain";
 import ReservationTimer from "@/components/events/ReservationTimer";
+import AdminEventFormModal from "@/components/admin/AdminEventFormModal";
+import AdminDeleteConfirmModal from "@/components/admin/AdminDeleteConfirmModal";
 import { formatSpots, isNumericSpots } from "@/lib/format-spots";
 
 export default function EventDetailClient({
-  event,
-  isWalkIn,
+  event: initialEvent,
+  isWalkIn: initialIsWalkIn,
   ticketPrices,
   gradientClass,
   icon,
   alreadyBooked = false,
 }) {
-  const numericSpots = isNumericSpots(event.spots);
-  const [spots, setSpots] = useState(event.spots);
+  const router = useRouter();
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === "admin";
+
+  const [currentEvent, setCurrentEvent] = useState(initialEvent);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+
+  const numericSpots = isNumericSpots(currentEvent.spots);
+  const [spots, setSpots] = useState(currentEvent.spots);
   const [isBooked, setIsBooked] = useState(alreadyBooked);
   const [reservationId, setReservationId] = useState(null);
   const [expiresAt, setExpiresAt] = useState(null);
   const [holdExpired, setHoldExpired] = useState(false);
-  const [soldOut, setSoldOut] = useState(numericSpots && event.spots < 1);
+  const [hasActiveHold, setHasActiveHold] = useState(false);
+  const [soldOut, setSoldOut] = useState(false);
   const [reserveError, setReserveError] = useState("");
   const [loadingHold, setLoadingHold] = useState(numericSpots && !alreadyBooked);
 
   const bookedRef = useRef(alreadyBooked);
-  const releasedRef = useRef(false);
   const reservationIdRef = useRef(null);
+  const holdInFlightRef = useRef(false);
 
   useEffect(() => {
     reservationIdRef.current = reservationId;
   }, [reservationId]);
 
   const releaseHold = useCallback(async (id) => {
-    if (!id || releasedRef.current || bookedRef.current) {
+    if (!id || bookedRef.current) {
       return;
     }
-    releasedRef.current = true;
     try {
-      await fetch(`/api/reservations/${id}`, { method: "DELETE" });
+      await fetch(`/api/reservations/${id}`, {
+        method: "DELETE",
+      });
     } catch {
       /* ignore */
     }
@@ -48,107 +62,136 @@ export default function EventDetailClient({
     if (bookedRef.current) {
       return;
     }
-    const res = await fetch(`/api/events/${event.id}/availability`);
-    if (!res.ok) {
+    try {
+      const res = await fetch(`/api/events/${currentEvent.id}/availability`);
+      if (!res.ok) {
+        return;
+      }
+      const data = await res.json();
+      if (data.numericSpots) {
+        setSpots(data.spots);
+        setHasActiveHold(data.hasActiveHold);
+        setSoldOut(data.spots < 1 && !data.hasActiveHold);
+      }
+      if (data.hasActiveHold) {
+        setReservationId(data.reservationId);
+        setExpiresAt(data.expiresAt);
+        setHoldExpired(false);
+      } else if (!bookedRef.current && !holdInFlightRef.current) {
+        setReservationId(null);
+        setExpiresAt(null);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [currentEvent.id]);
+
+  const executeHold = useCallback(async () => {
+    if (alreadyBooked || isBooked || !numericSpots || holdInFlightRef.current) {
       return;
     }
-    const data = await res.json();
-    if (data.numericSpots) {
-      setSpots(data.spots);
-      setSoldOut(data.spots < 1 && !data.hasActiveHold);
-    }
-    if (data.hasActiveHold) {
+
+    holdInFlightRef.current = true;
+    try {
+      // 1. First check if we already hold an active reservation for this event
+      const checkRes = await fetch(`/api/events/${currentEvent.id}/availability`);
+      if (checkRes.ok) {
+        const checkData = await checkRes.json();
+        if (checkData.hasActiveHold && checkData.reservationId) {
+          setReservationId(checkData.reservationId);
+          setExpiresAt(checkData.expiresAt);
+          setSpots(checkData.spots);
+          setHasActiveHold(true);
+          setHoldExpired(false);
+          setSoldOut(false);
+          setReserveError("");
+          setLoadingHold(false);
+          holdInFlightRef.current = false;
+          return;
+        }
+      }
+
+      // 2. Request a new reservation hold
+      const res = await fetch("/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: currentEvent.id }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        if (data.code === "NO_SPOTS") {
+          setSoldOut(true);
+          setHasActiveHold(false);
+        }
+        setReserveError(data.error || "Could not reserve a spot.");
+        return;
+      }
+
       setReservationId(data.reservationId);
       setExpiresAt(data.expiresAt);
+      setSpots(data.spots);
+      setHasActiveHold(true);
       setHoldExpired(false);
-      releasedRef.current = false;
-    } else if (!bookedRef.current) {
-      setReservationId(null);
-      setExpiresAt(null);
+      setSoldOut(false);
+      setReserveError("");
+    } catch {
+      setReserveError("Could not reserve a spot. Please refresh.");
+    } finally {
+      setLoadingHold(false);
+      holdInFlightRef.current = false;
     }
-  }, [event.id]);
+  }, [alreadyBooked, isBooked, numericSpots, currentEvent.id]);
+
+  const handleManualReReserve = useCallback(() => {
+    setLoadingHold(true);
+    setReserveError("");
+    executeHold();
+  }, [executeHold]);
 
   useEffect(() => {
     if (alreadyBooked || isBooked || !numericSpots) {
       return;
     }
 
-    let cancelled = false;
-
-    async function startHold() {
-      setLoadingHold(true);
-      setReserveError("");
-
-      try {
-        const res = await fetch("/api/reservations", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ eventId: event.id }),
-        });
-        const data = await res.json();
-
-        if (cancelled) {
-          return;
-        }
-
-        if (!res.ok) {
-          if (data.code === "NO_SPOTS") {
-            setSoldOut(true);
-          }
-          setReserveError(data.error || "Could not reserve a spot.");
-          return;
-        }
-
-        setReservationId(data.reservationId);
-        setExpiresAt(data.expiresAt);
-        setSpots(data.spots);
-        setHoldExpired(false);
-        releasedRef.current = false;
-      } catch {
-        if (!cancelled) {
-          setReserveError("Could not reserve a spot. Please refresh.");
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingHold(false);
-        }
+    let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        executeHold();
       }
-    }
+    });
 
-    startHold();
+    // Poll live availability every 4s
     const poll = setInterval(refreshAvailability, 4000);
 
     return () => {
-      cancelled = true;
+      active = false;
       clearInterval(poll);
-      const id = reservationIdRef.current;
-      if (id && !bookedRef.current && !releasedRef.current) {
-        releaseHold(id);
-      }
     };
-  }, [event.id, numericSpots, alreadyBooked, isBooked, refreshAvailability, releaseHold]);
+  }, [currentEvent.id, numericSpots, alreadyBooked, isBooked, refreshAvailability, executeHold]);
 
-  const handleExpired = useCallback(() => {
+  const handleExpired = useCallback(async () => {
     setHoldExpired(true);
+    setHasActiveHold(false);
     const id = reservationIdRef.current;
     if (id) {
-      releaseHold(id);
+      await releaseHold(id);
     }
-    refreshAvailability();
+    await refreshAvailability();
   }, [releaseHold, refreshAvailability]);
 
   const handleBooked = useCallback(async () => {
     bookedRef.current = true;
-    releasedRef.current = true;
     setIsBooked(true);
     setReservationId(null);
     setExpiresAt(null);
+    setHasActiveHold(false);
     setHoldExpired(false);
     setLoadingHold(false);
     setReserveError("");
 
     try {
-      const res = await fetch(`/api/events/${event.id}/availability`);
+      const res = await fetch(`/api/events/${currentEvent.id}/availability`);
       if (res.ok) {
         const data = await res.json();
         if (data.numericSpots) {
@@ -157,20 +200,60 @@ export default function EventDetailClient({
         }
       }
     } catch {
-      setSpots((prev) => (typeof prev === "number" ? Math.max(0, prev - 1) : prev));
+      setSpots((prev) => (typeof prev === "number" ? Math.max(0, prev) : prev));
     }
-  }, [event.id]);
+  }, [currentEvent.id]);
+
+  function handleEventSaved(updated) {
+    setCurrentEvent(updated);
+    setSpots(updated.spots);
+  }
+
+  function handleEventDeleted() {
+    router.replace("/#events");
+  }
 
   const spotsLabel = formatSpots(spots);
 
   return (
     <div className="contents">
-      <EventDetailMain
-        event={event}
-        spotsLabel={spotsLabel}
-        gradientClass={gradientClass}
-        icon={icon}
-      />
+      <div className="space-y-4">
+        {isAdmin && (
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--accent-gold)]/30 bg-[var(--accent-gold)]/10 px-4 py-3">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-[var(--accent-gold)] px-2.5 py-0.5 text-[10px] font-bold text-slate-900 uppercase tracking-wider">
+                Admin
+              </span>
+              <span className="text-xs font-medium text-[var(--text-primary)]">
+                Manage this event
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsFormOpen(true)}
+                className="rounded-lg border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 transition-colors"
+              >
+                Edit Event
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsDeleteOpen(true)}
+                className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors"
+              >
+                Delete Event
+              </button>
+            </div>
+          </div>
+        )}
+
+        <EventDetailMain
+          event={currentEvent}
+          spotsLabel={spotsLabel}
+          gradientClass={gradientClass}
+          icon={icon}
+        />
+      </div>
 
       <div className="space-y-4">
         {loadingHold && !isBooked && (
@@ -186,36 +269,59 @@ export default function EventDetailClient({
           </p>
         )}
 
-        {soldOut && !reservationId && !isBooked && (
+        {soldOut && !hasActiveHold && !isBooked && (
           <p className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm text-[var(--text-secondary)]">
             Sold out — no spots available right now.
           </p>
         )}
 
-        {!isBooked && numericSpots && expiresAt && !holdExpired && reservationId && (
+        {!isBooked && numericSpots && expiresAt && !holdExpired && hasActiveHold && (
           <ReservationTimer expiresAt={expiresAt} onExpired={handleExpired} />
         )}
 
         {!isBooked && holdExpired && (
-          <p className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-3 text-sm text-[var(--accent)]">
-            Your hold expired. Refresh the page to reserve again if spots are still available.
-          </p>
+          <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-4 py-3 text-sm text-[var(--accent)] flex items-center justify-between gap-3">
+            <span>Your hold expired.</span>
+            <button
+              type="button"
+              onClick={handleManualReReserve}
+              className="text-xs font-semibold underline hover:opacity-80"
+            >
+              Hold spot again
+            </button>
+          </div>
         )}
 
         <EventBookingPanel
-          eventId={event.id}
-          eventTitle={event.title}
+          eventId={currentEvent.id}
+          eventTitle={currentEvent.title}
           spotsLabel={spotsLabel}
-          isWalkIn={isWalkIn}
+          isWalkIn={initialIsWalkIn}
           ticketPrices={ticketPrices}
-          requiresHold={numericSpots && !isWalkIn && !alreadyBooked && !isBooked}
+          requiresHold={numericSpots && !initialIsWalkIn && !alreadyBooked && !isBooked}
           reservationId={holdExpired ? null : reservationId}
           holdExpired={holdExpired}
-          soldOut={soldOut && !reservationId}
+          soldOut={soldOut && !hasActiveHold}
           onBooked={handleBooked}
           alreadyBooked={alreadyBooked}
+          onReReserve={handleManualReReserve}
         />
       </div>
+
+      {/* Admin Modals */}
+      <AdminEventFormModal
+        isOpen={isFormOpen}
+        onClose={() => setIsFormOpen(false)}
+        initialEvent={currentEvent}
+        onSaved={handleEventSaved}
+      />
+
+      <AdminDeleteConfirmModal
+        isOpen={isDeleteOpen}
+        event={currentEvent}
+        onClose={() => setIsDeleteOpen(false)}
+        onDeleted={handleEventDeleted}
+      />
     </div>
   );
 }

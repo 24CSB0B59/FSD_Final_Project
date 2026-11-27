@@ -1,15 +1,27 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { signIn, useSession } from "next-auth/react";
 import AuthCard, { AuthInput, AuthSubmit } from "@/components/auth/AuthCard";
 import AuthDivider from "@/components/auth/AuthDivider";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function LoginForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const targetUrl = callbackUrl.startsWith("/") ? callbackUrl : "/";
+
+  const { data: session, status } = useSession();
+
+  // If already logged in (e.g. user pressed back button to reach login page), immediately redirect away
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      router.replace(targetUrl);
+    }
+  }, [status, session, router, targetUrl]);
 
   const urlError = searchParams.get("error");
   const initialError =
@@ -41,7 +53,8 @@ export default function LoginForm() {
         return;
       }
 
-      window.location.href = callbackUrl.startsWith("/") ? callbackUrl : "/";
+      // Replace URL in browser history so pressing Back button won't return to login
+      window.location.replace(targetUrl);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -52,6 +65,14 @@ export default function LoginForm() {
   function handleGoogleStart() {
     setError("");
     setLoading(true);
+  }
+
+  if (status === "authenticated") {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 text-center">
+        <p className="text-sm text-[var(--text-secondary)]">Redirecting to campus events…</p>
+      </div>
+    );
   }
 
   return (
@@ -93,13 +114,12 @@ export default function LoginForm() {
           disabled={loading}
         />
         <div className="flex justify-end">
-          <button
-            type="button"
+          <Link
+            href="/forgot-password"
             className="text-xs text-[var(--accent)] hover:underline"
-            disabled={loading}
           >
             Forgot password?
-          </button>
+          </Link>
         </div>
         <AuthSubmit disabled={loading}>
           {loading ? "Signing in…" : "Log in"}
@@ -111,7 +131,7 @@ export default function LoginForm() {
       <GoogleSignInButton
         disabled={loading}
         onStart={handleGoogleStart}
-        callbackUrl={callbackUrl.startsWith("/") ? callbackUrl : "/"}
+        callbackUrl={targetUrl}
       />
     </AuthCard>
   );

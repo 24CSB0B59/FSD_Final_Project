@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { getOrCreateSessionId } from "@/lib/reservation-session";
 import { releaseReservation, ReservationError } from "@/lib/reservations";
 
 export async function DELETE(_req, { params }) {
   try {
     const { id } = await params;
+    const session = await auth();
     const sessionId = await getOrCreateSessionId();
 
-    const result = await releaseReservation(id, sessionId);
+    const result = await releaseReservation(id, sessionId, session?.user?.id ?? null);
 
     if (!result.released) {
       return NextResponse.json({ error: "Reservation not found or already released." }, { status: 404 });

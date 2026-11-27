@@ -9,6 +9,8 @@ import { auth } from "@/auth";
 import { getDb } from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
 
+export const dynamic = "force-dynamic";
+
 const CATEGORY_STYLES = {
   Academic: "from-navy/80 to-navy-deep/90",
   Sports: "from-sage/80 to-navy/80",

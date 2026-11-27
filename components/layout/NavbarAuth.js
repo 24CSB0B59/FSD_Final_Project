@@ -3,6 +3,13 @@
 import { signOut, useSession } from "next-auth/react";
 import Button from "@/components/ui/Button";
 
+function getDisplayName(user) {
+  if (user?.name?.trim()) {
+    return user.name.trim().split(" ")[0];
+  }
+  return user?.email || "Account";
+}
+
 export function NavbarAuthDesktop() {
   const { data: session, status } = useSession();
 
@@ -11,10 +18,20 @@ export function NavbarAuthDesktop() {
   }
 
   if (session?.user) {
-    const displayName = session.user.name?.split(" ")[0] || session.user.email;
+    const displayName = getDisplayName(session.user);
+    const isAdminUser = session.user.role === "admin";
 
     return (
       <div className="hidden items-center gap-3 md:flex">
+        {isAdminUser && (
+          <Button
+            variant="outline"
+            href="/admin"
+            className="!border-[var(--accent-gold)] !text-[var(--accent-gold)] !px-3.5 !py-1.5 text-xs font-semibold uppercase tracking-wider hover:!bg-[var(--accent-gold)]/10"
+          >
+            Admin Panel
+          </Button>
+        )}
         <Button variant="ghost" href="/dashboard">
           Dashboard
         </Button>
@@ -52,11 +69,29 @@ export function NavbarAuthMobile({ onNavigate }) {
   }
 
   if (session?.user) {
-    const displayName = session.user.name || session.user.email;
+    const displayName = getDisplayName(session.user);
+    const isAdminUser = session.user.role === "admin";
 
     return (
       <div className="mt-2 flex flex-col gap-2 border-t border-[var(--border)] pt-4">
-        <p className="truncate text-sm font-medium text-[var(--text-primary)]">{displayName}</p>
+        <div className="flex items-center justify-between">
+          <p className="truncate text-sm font-medium text-[var(--text-primary)]">{displayName}</p>
+          {isAdminUser && (
+            <span className="rounded-md border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+              Admin
+            </span>
+          )}
+        </div>
+        {isAdminUser && (
+          <Button
+            variant="outline"
+            href="/admin"
+            onClick={onNavigate}
+            className="!border-[var(--accent-gold)] !text-[var(--accent-gold)]"
+          >
+            Admin Panel
+          </Button>
+        )}
         <Button variant="ghost" href="/dashboard" onClick={onNavigate}>
           Dashboard
         </Button>

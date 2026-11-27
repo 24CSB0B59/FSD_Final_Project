@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Project Report - CampusEvents (CS1303 - Full Stack Development)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0.72in 0.8in;
+      @bottom-center {
+        content: counter(page);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 10.5pt;
+        color: #111;
+      }
+    }
+
+    @page front {
+      size: A4;
+      margin: 0.72in 0.8in;
+      @bottom-center {
+        content: counter(page, lower-roman);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 10.5pt;
+        color: #111;
+      }
+    }
+
+    @page cover {
+      size: A4;
+      margin: 0.85in;
+      @bottom-center {
+        content: none;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.33;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      text-align: justify;
+    }
+
+    .cover-page { page: cover; page-break-after: always; text-align: center; }
+    .front-matter { page: front; }
+    .main-matter { }
+    .page-break { page-break-before: always; }
+
+    .title-uni { font-size: 15pt; font-weight: bold; letter-spacing: 0.4px; margin-bottom: 4pt; }
+    .title-dept { font-size: 13pt; margin-bottom: 22pt; }
+    .title-report { font-size: 17pt; font-weight: bold; margin: 16pt 0 10pt; }
+    .title-project { font-size: 14pt; font-weight: bold; margin: 8pt 0 14pt; line-height: 1.3; }
+    .title-course { font-size: 12pt; margin-bottom: 18pt; }
+
+    h1 {
+      font-size: 14pt;
+      font-weight: bold;
+      text-align: left;
+      margin-top: 8pt;
+      margin-bottom: 5pt;
+      padding-bottom: 2pt;
+      border-bottom: 1.2px solid #222;
+      page-break-after: avoid;
+    }
+
+    h2 {
+      font-size: 12pt;
+      font-weight: bold;
+      text-align: left;
+      margin-top: 7pt;
+      margin-bottom: 3pt;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11pt;
+      font-weight: bold;
+      text-align: left;
+      margin-top: 6pt;
+      margin-bottom: 2pt;
+      page-break-after: avoid;
+    }
+
+    p { margin-top: 0; margin-bottom: 4.5pt; }
+    ul, ol { margin-top: 2pt; margin-bottom: 4.5pt; padding-left: 16pt; }
+    li { margin-bottom: 1.5pt; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4pt 0 7pt;
+      font-size: 9.2pt;
+      line-height: 1.25;
+      text-align: left;
+      page-break-inside: auto;
+    }
+
+    tr { page-break-inside: avoid; page-break-after: auto; }
+    th, td { border: 1px solid #333333; padding: 3pt 5pt; vertical-align: top; }
+    th { background-color: #dcdcdc; font-weight: bold; }
+
+    .table-caption {
+      font-size: 9.8pt;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 5pt;
+      margin-bottom: 2pt;
+      page-break-after: avoid;
+    }
+
+    .figure-box { margin: 6pt 0; text-align: center; page-break-inside: avoid; }
+    .figure-caption { font-size: 9.8pt; font-weight: bold; text-align: center; margin-top: 3pt; margin-bottom: 6pt; }
+
+    .screenshot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6pt;
+      margin: 4pt 0;
+    }
+
+    .screenshot-card { page-break-inside: avoid; text-align: center; }
+
+    .screenshot-placeholder {
+      border: 1.2px dashed #555;
+      background-color: #fafafa;
+      padding: 10pt 6pt;
+      text-align: center;
+      color: #333;
+      font-size: 8.8pt;
+    }
+
+    pre {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 8pt;
+      line-height: 1.26;
+      background-color: #f6f8fa;
+      border: 1px solid #cbd5e1;
+      padding: 5pt 7pt;
+      margin: 4pt 0 7pt;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+      page-break-inside: avoid;
+    }
+
+    code {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9.2pt;
+      background-color: #f3f4f6;
+      padding: 0.5pt 2.5pt;
+    }
+
+    pre code { background-color: transparent; padding: 0; font-size: inherit; }
+
+    .toc-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dotted #999;
+      margin-bottom: 3pt;
+      font-size: 11pt;
+    }
+
+    .sig-table td { height: 48pt; }
+    .placeholder-note { color: #1e3a5f; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: COVER -->
+  <div class="cover-page">
+    <div class="title-uni">NATIONAL INSTITUTE OF TECHNOLOGY, WARANGAL</div>
+    <div class="title-dept">Department of Computer Science and Engineering</div>
+    <div class="title-report">PROJECT REPORT</div>
+    <div class="title-project">
+      CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform
+    </div>
+    <div class="title-course">
+      Submitted in partial fulfilment of the Final Evaluation of the course<br />
+      <strong>CS1303 - Full Stack Development</strong>
+    </div>
+    <table style="font-size: 10.5pt; margin-top: 16pt;">
+      <tr><th style="width: 34%;">Field</th><th>Details</th></tr>
+      <tr><td>Project title</td><td>CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform</td></tr>
+      <tr><td>Project type</td><td>Individual</td></tr>
+      <tr><td>Student name and roll number</td><td>Rishabh Raturi - <span class="placeholder-note">[Enter Roll No.]</span></td></tr>
+      <tr><td>Course instructor / guide</td><td><span class="placeholder-note">[Enter Course Instructor Name, Designation]</span></td></tr>
+      <tr><td>Department</td><td>Computer Science and Engineering</td></tr>
+      <tr><td>Academic year / semester</td><td><span class="placeholder-note">[2026-27 / Semester X]</span></td></tr>
+      <tr><td>Date of submission</td><td>27/11/2026</td></tr>
+      <tr><td>GitHub repository</td><td>https://github.com/rishabhraturi05/campusEvents</td></tr>
+      <tr><td>Live deployment (if any)</td><td>https://campus-events-one.vercel.app (Local: http://localhost:3000)</td></tr>
+      <tr><td>Demo video</td><td><span class="placeholder-note">[Enter Demo Video URL]</span></td></tr>
+    </table>
+  </div>
+
+  <!-- FRONT MATTER -->
+  <div class="front-matter">
+
+    <!-- PAGE ii: CERTIFICATE & ACKNOWLEDGEMENT -->
+    <h2>Certificate</h2>
+    <p>
+      This is to certify that the project report titled <strong>&ldquo;CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform&rdquo;</strong> is a bonafide record of the work carried out by <strong>Rishabh Raturi (<span class="placeholder-note">[Enter Roll No.]</span>)</strong> in the Department of Computer Science and Engineering, National Institute of Technology, Warangal, during the academic year <span class="placeholder-note">[2026-27]</span>, as part of the final evaluation of the course <strong>CS1303 - Full Stack Development</strong>.
+    </p>
+    <table class="sig-table" style="margin-top: 14pt;">
+      <tr><th style="width: 50%;">Course Instructor</th><th style="width: 50%;">Head of Department</th></tr>
+      <tr><td><br /><br /><span class="placeholder-note">[Name and signature]</span></td><td><br /><br /><span class="placeholder-note">[Name and signature]</span></td></tr>
+    </table>
+    <p style="margin-top: 12pt;">Date: 27/11/2026 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Place: Warangal</p>
+
+    <h2 style="margin-top: 24pt;">Acknowledgement</h2>
+    <p>
+      I express my sincere gratitude to my course instructor, <span class="placeholder-note">[Instructor Name]</span>, Department of Computer Science and Engineering, NIT Warangal, for their guidance, architectural feedback, and encouragement throughout CS1303. I also thank the department laboratory staff for maintaining the development environment and assisting during testing, as well as the open-source communities behind Next.js, Auth.js, and MongoDB whose documentation supported secure concurrency and authentication design.
+    </p>
+
+    <!-- PAGE iii: ABSTRACT & TABLE OF CONTENTS -->
+    <div class="page-break"></div>
+    <h2>Abstract</h2>
+    <p>
+      University campuses organize numerous technical symposiums, cultural festivals, and sports events each semester, yet registrations still rely heavily on disconnected online forms that lack seat concurrency control, student identity verification, and centralized ticketing. This project is a full-stack campus event discovery, reservation, and digital ticketing platform called CampusEvents that enables students to browse events, hold seats safely under live countdown locks, verify student eligibility via PDF uploads, complete payments, and receive downloadable QR entry passes while giving administrators full CRUD and roster management. Built with Next.js 16 (App Router) and React 19 using Tailwind CSS v4 on the frontend, Next.js Route Handlers and Proxy middleware on the backend, and MongoDB Atlas for persistence, the system integrates Auth.js v5 (credentials with bcryptjs, Google OAuth, and token-based password reset), Role-Based Access Control (RBAC), Cloudinary storage, and Razorpay HMAC-SHA256 verification. Deterministic spot reconciliation ensures zero seat drift across concurrent sessions, validated by a 19-case automated integration suite, ESLint checks, and production Next.js builds.
+    </p>
+    <p><strong>Keywords:</strong> Next.js, React, MongoDB Atlas, RBAC, Seat Concurrency, Razorpay, Authentication, QR Ticketing</p>
+
+    <h2 style="margin-top: 12pt;">Table of Contents</h2>
+    <div class="toc-row"><span>Certificate &amp; Acknowledgement</span><span>ii</span></div>
+    <div class="toc-row"><span>Abstract &amp; Table of Contents</span><span>iii</span></div>
+    <div class="toc-row"><span>List of Figures and List of Tables</span><span>iv</span></div>
+    <div class="toc-row"><span>1. Introduction</span><span>5</span></div>
+    <div class="toc-row"><span>2. Requirements and Technology Stack</span><span>6</span></div>
+    <div class="toc-row"><span>3. System Design</span><span>8</span></div>
+    <div class="toc-row"><span>4. Implementation</span><span>11</span></div>
+    <div class="toc-row"><span>5. Testing and Results</span><span>13</span></div>
+    <div class="toc-row"><span>6. Team Contribution</span><span>14</span></div>
+    <div class="toc-row"><span>7. Conclusion and Future Scope</span><span>14</span></div>
+    <div class="toc-row"><span>8. References</span><span>15</span></div>
+    <div class="toc-row"><span>9. Appendices (A&ndash;F)</span><span>15</span></div>
+
+    <!-- PAGE iv: LIST OF FIGURES & TABLES -->
+    <div class="page-break"></div>
+    <h2>List of Figures and List of Tables</h2>
+    <table style="font-size: 9pt;">
+      <tr><th style="width: 18%;">Figure</th><th>Caption</th><th style="width: 18%;">Section</th></tr>
+      <tr><td>Figure 3.1</td><td>System Architecture of CampusEvents</td><td>Section 3.1</td></tr>
+      <tr><td>Figure 3.2</td><td>Frontend Component Hierarchy</td><td>Section 3.2</td></tr>
+      <tr><td>Figure 3.3</td><td>MongoDB Atlas Database Schema / ER Diagram</td><td>Section 3.3</td></tr>
+      <tr><td>Figure 3.4</td><td>UI Wireframes (Home Grid, Event Detail &amp; Timer, Admin Center)</td><td>Section 3.5</td></tr>
+      <tr><td>Figures 5.1&ndash;5.4</td><td>Application Screenshots (Home, Booking Timer, Dashboard Alert, Admin)</td><td>Section 5.4</td></tr>
+    </table>
+    <table style="font-size: 9pt;">
+      <tr><th style="width: 18%;">Table</th><th>Caption</th><th style="width: 18%;">Section</th></tr>
+      <tr><td>Table 1.1 / 1.2</td><td>Project Scope &amp; Limitations; Comparison with Existing Systems</td><td>Sec 1.4&ndash;1.5</td></tr>
+      <tr><td>Table 2.1 / 2.2</td><td>Functional Requirements (FR1&ndash;FR12) &amp; Technology Stack</td><td>Sec 2.1, 2.3</td></tr>
+      <tr><td>Table 3.1&ndash;3.3</td><td>Frontend Routes, MongoDB Collections, and REST API Specification</td><td>Sec 3.2&ndash;3.4</td></tr>
+      <tr><td>Table 4.1&ndash;4.3</td><td>Deployment Summary, AI/External Tools, and Challenges Solved</td><td>Sec 4.6&ndash;4.8</td></tr>
+      <tr><td>Table 5.1&ndash;5.3</td><td>Test Cases (T1&ndash;T16), Screenshot Index, and Objectives Evaluation</td><td>Sec 5.2&ndash;5.5</td></tr>
+    </table>
+  </div>
+
+  <!-- MAIN MATTER -->
+  <div class="main-matter">
+
+    <!-- CHAPTER 1 -->
+    <div class="page-break"></div>
+    <h1>1. Introduction</h1>
+
+    <h2>1.1 Background and Motivation</h2>
+    <p>
+      University campuses run numerous workshops, symposiums, cultural nights, and sports tournaments every semester. However, student clubs frequently manage registration using disconnected Google Forms, spreadsheets, and manual payment screenshot verification. Under high concurrency, non-atomic forms oversell venue capacity, fail to verify whether discounted ticket buyers are genuine students, and provide no unified digital pass for gate entry. CampusEvents solves these operational bottlenecks through a unified, concurrency-safe full-stack platform built specifically for university ecosystems.
+    </p>
+
+    <h2>1.2 Problem Statement</h2>
+    <p>
+      Existing campus registration workflows lack atomic seat locking, automated student ID auditing, and role-based organizer controls. Simultaneous registrations cause race conditions and mismatched seat counts across browsers, while organizers lack dashboards to create/delete events safely, audit student documents, or flag deleted events for previously registered attendees. CampusEvents provides timed seat holds, verified payments, RBAC, and cryptographic QR ticketing in a cohesive web platform.
+    </p>
+
+    <h2>1.3 Objectives</h2>
+    <ul>
+      <li>To design and develop a responsive Next.js 16 / React 19 web platform for discovering and registering for campus events.</li>
+      <li>To implement an atomic, reload-safe 60-second TTL seat reservation system with deterministic multi-browser seat consistency.</li>
+      <li>To implement hybrid authentication (Credentials with <code>bcryptjs</code>, Google OAuth, and token-based password reset) and RBAC.</li>
+      <li>To integrate Cloudinary PDF verification for student tickets and Razorpay HMAC-SHA256 verification for paid admission.</li>
+      <li>To generate HMAC-signed QR entry passes downloadable as PNGs and flag admin-deleted events in attendee dashboards.</li>
+    </ul>
+
+    <h2>1.4 Scope and Limitations</h2>
+    <p class="table-caption">Table 1.1: Project Scope and Limitations</p>
+    <table>
+      <tr><th style="width: 52%;">In Scope</th><th style="width: 48%;">Out of Scope</th></tr>
+      <tr>
+        <td>Live search &amp; 4s seat polling; numeric capacity &amp; walk-in events; 60s reload-safe TTL holds; Email/Google auth, forgot/reset password &amp; bfcache guard; Admin RBAC CRUD (`/admin` + inline); Cloudinary Student ID PDF upload (&le;5 MB); Razorpay checkout + HMAC verify; PNG QR passes; deleted-event dashboard alerts.</td>
+        <td>Camera QR scanner UI for gate volunteers; external SMTP/SendGrid mailer (reset links are logged/returned directly); Razorpay async webhooks; sold-out waitlist queueing; CSV/Excel roster export; automated Playwright browser CI pipeline.</td>
+      </tr>
+    </table>
+
+    <h2>1.5 Existing Systems / Similar Websites</h2>
+    <p class="table-caption">Table 1.2: Comparison with Existing Systems</p>
+    <table>
+      <tr><th style="width: 24%;">Existing System</th><th style="width: 34%;">Key Features</th><th style="width: 42%;">Gap Addressed by CampusEvents</th></tr>
+      <tr><td>Google Forms + Sheets</td><td>Fast form setup, automatic spreadsheet rows.</td><td>No atomic seat locks, no PDF ID verification, no Razorpay or QR passes.</td></tr>
+      <tr><td>Unstop / Eventbrite</td><td>Public event listings, forms, ticket sales.</td><td>Platform fees; lacks campus Student ID PDF validation linked to pricing.</td></tr>
+      <tr><td>BookMyShow</td><td>Timed seat locking, payment gateways, QR tickets.</td><td>Commercial cinema model; lacks campus RBAC, walk-in fests, and PDF audit.</td></tr>
+    </table>
+
+    <h2>1.6 Target Users &amp; 1.7 Report Organization</h2>
+    <p>
+      <strong>Target Users:</strong> (1) <em>Visitors</em> browse events, search listings, and trigger temporary anonymous session holds; (2) <em>Registered Users</em> (<code>role: "user"</code>) upload Student PDFs, pay via Razorpay, manage bookings on <code>/dashboard</code>, see deleted-event notices, and download QR passes; (3) <em>Administrators</em> (<code>role: "admin"</code>) manage events via <code>/admin</code> and inline cards, view revenue KPIs, and inspect attendee PDFs.
+    </p>
+    <p>
+      <strong>Report Organization:</strong> Chapter 2 covers requirements and tech stack; Chapter 3 covers architecture, DB, API, and wireframes; Chapter 4 details implementation and challenges; Chapter 5 presents testing and results; Chapters 6&ndash;9 provide contribution declaration, conclusions, references, and appendices.
+    </p>
+
+    <!-- CHAPTER 2 -->
+    <h1>2. Requirements and Technology Stack</h1>
+
+    <h2>2.1 Functional Requirements</h2>
+    <p class="table-caption">Table 2.1: Functional Requirements Specification (FR1&ndash;FR12)</p>
+    <table>
+      <tr><th style="width: 8%;">ID</th><th style="width: 58%;">Requirement</th><th style="width: 20%;">User Role</th><th style="width: 14%;">Priority</th></tr>
+      <tr><td>FR1</td><td>User can register with name, email, password (&ge;8 chars) and log in via credentials or Google OAuth.</td><td>Visitor</td><td>High</td></tr>
+      <tr><td>FR2</td><td>Authenticated users cannot access login/signup/reset pages via browser back button (bfcache guard).</td><td>User / Admin</td><td>Medium</td></tr>
+      <tr><td>FR3</td><td>User can request a secure 1h password reset token and update password via forgot/reset password.</td><td>Visitor / User</td><td>High</td></tr>
+      <tr><td>FR4</td><td>Users browse/search events and see real-time seat updates polled every 4 seconds.</td><td>Visitor / User</td><td>High</td></tr>
+      <tr><td>FR5</td><td>System creates a 60s TTL hold on numeric-spot events and preserves it seamlessly across page reloads.</td><td>Visitor / User</td><td>High</td></tr>
+      <tr><td>FR6</td><td>Seat counts remain consistent across concurrent browsers and restore when holds expire/release.</td><td>System / All</td><td>High</td></tr>
+      <tr><td>FR7</td><td>Walk-in events show schedule details without payment or seat-hold mechanics.</td><td>Visitor / User</td><td>Medium</td></tr>
+      <tr><td>FR8</td><td>Student registrants upload a PDF Student ID (&le;5 MB) validated server-side and saved to Cloudinary.</td><td>Registered User</td><td>High</td></tr>
+      <tr><td>FR9</td><td>Paid tickets create Razorpay orders, extend holds 15 min, and verify HMAC-SHA256 before booking.</td><td>Registered User</td><td>High</td></tr>
+      <tr><td>FR10</td><td>Confirmed bookings issue HMAC-signed QR entry passes downloadable as PNGs from UI or <code>/dashboard</code>.</td><td>Registered User</td><td>High</td></tr>
+      <tr><td>FR11</td><td>Dashboard flags booked events deleted by admins with &ldquo;This event no longer exists&rdquo; and disables stale links.</td><td>Registered User</td><td>High</td></tr>
+      <tr><td>FR12</td><td>Admin RBAC allows CRUD on events, revenue KPIs, and registration PDF auditing; blocks non-admins (403).</td><td>Admin</td><td>High</td></tr>
+    </table>
+
+    <h2>2.2 Non-Functional Requirements</h2>
+    <ul>
+      <li><strong>Concurrency &amp; Consistency:</strong> Atomic spot reconciliation (<code>totalSpots - confirmedBookings - activeHolds</code>) prevents overselling and drift.</li>
+      <li><strong>Security &amp; Validation:</strong> <code>bcryptjs</code> (12 rounds), NextAuth JWT roles, timing-safe HMAC verification, server PDF/MIME checks, and <code>.env</code> secret isolation.</li>
+      <li><strong>Responsiveness, Performance &amp; Maintainability:</strong> Tailwind CSS v4 mobile-first grids, SSR metadata, LCP image preloading, and ESLint 9 enforcement.</li>
+    </ul>
+
+    <h2>2.3 Technology Stack &amp; 2.4 Development Environment</h2>
+    <p class="table-caption">Table 2.2: Technology Stack and Rationale</p>
+    <table>
+      <tr><th style="width: 18%;">Layer</th><th style="width: 28%;">Technology / Library</th><th style="width: 14%;">Version</th><th style="width: 40%;">Why It Was Chosen</th></tr>
+      <tr><td>Frontend</td><td>Next.js (App Router), React, Tailwind CSS</td><td>16.2.6 / 19.2.4 / v4</td><td>Unified SSR/CSR, Turbopack speed, dark mode &amp; responsive utilities.</td></tr>
+      <tr><td>Backend &amp; Auth</td><td>Next.js Route Handlers, Proxy, <code>next-auth</code>, <code>bcryptjs</code></td><td>16.2.6 / 5.0-beta.31 / 3.0.3</td><td>Serverless REST APIs, JWT sessions, Google OAuth, salted password hashing.</td></tr>
+      <tr><td>Database</td><td>MongoDB Atlas &amp; <code>mongodb</code>, <code>@auth/mongodb-adapter</code></td><td>6.21.0 / 3.11.2</td><td>Flexible schema, document-level write serialization, OAuth linking.</td></tr>
+      <tr><td>Payments &amp; Cloud</td><td><code>razorpay</code> SDK, <code>cloudinary</code> SDK, <code>@vercel/analytics</code></td><td>2.9.6 / 2.9.0 / 2.0.1</td><td>INR payment verification, raw PDF hosting, production telemetry.</td></tr>
+      <tr><td>Testing &amp; Dev</td><td>Windows, Node.js, ESLint, Git/GitHub, Vercel</td><td>Node v24.18.1 / ESLint 9</td><td>Built-in <code>--env-file</code> test runner, strict hooks linting, cloud deployment.</td></tr>
+    </table>
+
+    <!-- CHAPTER 3 -->
+    <div class="page-break"></div>
+    <h1>3. System Design</h1>
+
+    <h2>3.1 System Architecture</h2>
+    <p>
+      Requests enter through <code>proxy.js</code>, which initializes the <code>campus_events_session</code> cookie and enforces auth/admin redirects with <code>no-store</code> headers. App Router Server Components render pages directly from MongoDB Atlas, while client modules call <code>/api/*</code> Route Handlers backed by Auth.js RBAC, deterministic spot reconciliation, Cloudinary, Razorpay, and QRServer (Figure 3.1).
+    </p>
+    <div class="figure-box">
+      <svg width="580" height="195" viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; border:1px solid #cbd5e1; background:#fff;">
+        <defs><marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#1e3a5f"/></marker></defs>
+        <rect x="14" y="45" width="112" height="125" rx="5" fill="#f5f0e6" stroke="#1e3a5f" stroke-width="1.3"/>
+        <text x="70" y="68" text-anchor="middle" font-size="10.5" font-weight="bold" font-family="Times New Roman">Browser Client</text>
+        <text x="70" y="88" text-anchor="middle" font-size="9" font-family="Times New Roman">React 19 UI</text>
+        <text x="70" y="103" text-anchor="middle" font-size="9" font-family="Times New Roman">4s Polling &amp; Timer</text>
+        <text x="70" y="118" text-anchor="middle" font-size="9" font-family="Times New Roman">Canvas PNG Pass</text>
+        <text x="70" y="133" text-anchor="middle" font-size="9" font-family="Times New Roman">Razorpay Modal</text>
+        <text x="70" y="148" text-anchor="middle" font-size="9" font-family="Times New Roman">Session Cookies</text>
+
+        <rect x="155" y="55" width="95" height="105" rx="5" fill="#eef2ff" stroke="#1e3a5f" stroke-width="1.3"/>
+        <text x="202" y="78" text-anchor="middle" font-size="10" font-weight="bold" font-family="Times New Roman">Proxy (proxy.js)</text>
+        <text x="202" y="96" text-anchor="middle" font-size="8.5" font-family="Times New Roman">Session Cookie Init</text>
+        <text x="202" y="111" text-anchor="middle" font-size="8.5" font-family="Times New Roman">bfcache no-store</text>
+        <text x="202" y="126" text-anchor="middle" font-size="8.5" font-family="Times New Roman">Admin/Auth Guard</text>
+
+        <rect x="280" y="20" width="150" height="178" rx="5" fill="#fffdf8" stroke="#7c2d3e" stroke-width="1.3"/>
+        <text x="355" y="38" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#7c2d3e" font-family="Times New Roman">Next.js 16 Server</text>
+        <rect x="291" y="47" width="128" height="38" rx="3" fill="#f3f4f6" stroke="#555"/>
+        <text x="355" y="63" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">App Router SSR Pages</text>
+        <text x="355" y="76" text-anchor="middle" font-size="8" font-family="Times New Roman">/, /events/[id], /dashboard, /admin</text>
+        <rect x="291" y="93" width="128" height="44" rx="3" fill="#f3f4f6" stroke="#555"/>
+        <text x="355" y="109" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">API Route Handlers</text>
+        <text x="355" y="121" text-anchor="middle" font-size="8" font-family="Times New Roman">/events, /reservations, /auth,</text>
+        <text x="355" y="132" text-anchor="middle" font-size="8" font-family="Times New Roman">/bookings, /payments, /admin</text>
+        <rect x="291" y="145" width="128" height="44" rx="3" fill="#fef3c7" stroke="#b8860b"/>
+        <text x="355" y="161" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">Domain &amp; Security</text>
+        <text x="355" y="174" text-anchor="middle" font-size="8" font-family="Times New Roman">Auth.js RBAC + Reconciler + HMAC</text>
+
+        <rect x="462" y="16" width="142" height="52" rx="5" fill="#ecfdf5" stroke="#065f46" stroke-width="1.3"/>
+        <text x="533" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46" font-family="Times New Roman">MongoDB Atlas</text>
+        <text x="533" y="48" text-anchor="middle" font-size="8" font-family="Times New Roman">events, users, bookings, resets,</text>
+        <text x="533" y="59" text-anchor="middle" font-size="8" font-family="Times New Roman">reservations, payments</text>
+
+        <rect x="462" y="78" width="142" height="36" rx="5" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="533" y="94" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8" font-family="Times New Roman">Cloudinary Storage</text>
+        <text x="533" y="106" text-anchor="middle" font-size="8" font-family="Times New Roman">Raw PDF Student IDs</text>
+
+        <rect x="462" y="122" width="142" height="36" rx="5" fill="#eff6ff" stroke="#1d4ed8"/>
+        <text x="533" y="138" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8" font-family="Times New Roman">Razorpay Gateway</text>
+        <text x="533" y="150" text-anchor="middle" font-size="8" font-family="Times New Roman">Orders &amp; HMAC Verify</text>
+
+        <rect x="462" y="166" width="142" height="38" rx="5" fill="#f8fafc" stroke="#475569"/>
+        <text x="533" y="182" text-anchor="middle" font-size="9.5" font-weight="bold" font-family="Times New Roman">External APIs</text>
+        <text x="533" y="194" text-anchor="middle" font-size="8" font-family="Times New Roman">Google OAuth, QRServer, Unsplash</text>
+
+        <line x1="126" y1="108" x2="152" y2="108" stroke="#1e3a5f" stroke-width="1.3" marker-end="url(#a1)"/>
+        <line x1="250" y1="108" x2="277" y2="108" stroke="#1e3a5f" stroke-width="1.3" marker-end="url(#a1)"/>
+        <line x1="430" y1="68" x2="459" y2="42" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#a1)"/>
+        <line x1="430" y1="108" x2="459" y2="96" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#a1)"/>
+        <line x1="430" y1="135" x2="459" y2="140" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#a1)"/>
+        <line x1="430" y1="170" x2="459" y2="183" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#a1)"/>
+      </svg>
+      <div class="figure-caption">Figure 3.1 - System architecture</div>
+    </div>
+
+    <h2>3.2 Frontend Design</h2>
+    <p>
+      Global session state is shared via <code>SessionProvider</code> and theme state via <code>ThemeProvider</code> Context. Figure 3.2 illustrates the component tree and Table 3.1 summarizes routes and hooks.
+    </p>
+    <p class="table-caption">Table 3.1: Frontend Routes, Components, and React Hooks</p>
+    <table>
+      <tr><th style="width: 22%;">Page / Route</th><th style="width: 44%;">Main Components</th><th style="width: 34%;">State and Effects Used</th></tr>
+      <tr><td><code>/</code> (Home)</td><td><code>Navbar</code>, <code>Hero</code>, <code>HeroVisual</code>, <code>EventGrid</code>, <code>EventCard</code>, Admin Modals</td><td><code>useState</code>, <code>useMemo</code>, <code>useEffect</code> (4s bulk spot poll)</td></tr>
+      <tr><td><code>/events/[id]</code></td><td><code>EventDetailClient</code>, <code>EventDetailMain</code>, <code>ReservationTimer</code>, <code>EventBookingPanel</code></td><td><code>useState</code>, <code>useRef</code> (<code>holdInFlightRef</code>), <code>useCallback</code>, <code>useEffect</code></td></tr>
+      <tr><td><code>/login</code>, <code>/signup</code>, <code>/forgot-password</code>, <code>/reset-password</code></td><td><code>LoginForm</code>, <code>SignupForm</code>, <code>ForgotPasswordForm</code>, <code>ResetPasswordForm</code>, <code>AuthCard</code></td><td><code>useState</code>, <code>useSession</code>, <code>useSearchParams</code>, <code>useEffect</code> (auth redirect)</td></tr>
+      <tr><td><code>/dashboard</code> &amp; <code>/admin</code></td><td><code>BookingsDashboard</code>; <code>AdminDashboard</code>, <code>EventFormModal</code>, <code>DeleteConfirmModal</code></td><td><code>useState</code>, <code>useRef</code> (PNG canvas), <code>useMemo</code> (event/booking filters)</td></tr>
+    </table>
+
+    <div class="figure-box">
+      <svg width="580" height="140" viewBox="0 0 620 155" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; border:1px solid #cbd5e1; background:#fff;">
+        <rect x="200" y="6" width="220" height="24" rx="4" fill="#1e3a5f"/><text x="310" y="21" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff" font-family="Times New Roman">RootLayout (Theme + Session Providers)</text>
+        <rect x="225" y="40" width="170" height="22" rx="4" fill="#7c2d3e"/><text x="310" y="54" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">PageShell (Navbar + Footer)</text>
+        <line x1="310" y1="30" x2="310" y2="40" stroke="#333"/><line x1="65" y1="72" x2="555" y2="72" stroke="#333"/><line x1="310" y1="62" x2="310" y2="72" stroke="#333"/>
+        <line x1="65" y1="72" x2="65" y2="82" stroke="#333"/><line x1="188" y1="72" x2="188" y2="82" stroke="#333"/><line x1="310" y1="72" x2="310" y2="82" stroke="#333"/><line x1="432" y1="72" x2="432" y2="82" stroke="#333"/><line x1="555" y1="72" x2="555" y2="82" stroke="#333"/>
+        <rect x="12" y="82" width="106" height="65" rx="3" fill="#f5f0e6" stroke="#333"/><text x="65" y="96" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">Home (/)</text><text x="65" y="111" text-anchor="middle" font-size="8" font-family="Times New Roman">Hero, EventGrid,</text><text x="65" y="123" text-anchor="middle" font-size="8" font-family="Times New Roman">EventCard, Modals</text>
+        <rect x="135" y="82" width="106" height="65" rx="3" fill="#f5f0e6" stroke="#333"/><text x="188" y="96" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">Event (/events/[id])</text><text x="188" y="111" text-anchor="middle" font-size="8" font-family="Times New Roman">DetailClient, Timer,</text><text x="188" y="123" text-anchor="middle" font-size="8" font-family="Times New Roman">BookingPanel</text>
+        <rect x="257" y="82" width="106" height="65" rx="3" fill="#f5f0e6" stroke="#333"/><text x="310" y="96" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">Auth Flows</text><text x="310" y="111" text-anchor="middle" font-size="8" font-family="Times New Roman">Login, Signup,</text><text x="310" y="123" text-anchor="middle" font-size="8" font-family="Times New Roman">Forgot / Reset Forms</text>
+        <rect x="379" y="82" width="106" height="65" rx="3" fill="#f5f0e6" stroke="#333"/><text x="432" y="96" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">/dashboard</text><text x="432" y="111" text-anchor="middle" font-size="8" font-family="Times New Roman">BookingsDashboard,</text><text x="432" y="123" text-anchor="middle" font-size="8" font-family="Times New Roman">Deleted Alert, PNG</text>
+        <rect x="502" y="82" width="106" height="65" rx="3" fill="#fef3c7" stroke="#b8860b"/><text x="555" y="96" text-anchor="middle" font-size="9" font-weight="bold" font-family="Times New Roman">Admin (/admin)</text><text x="555" y="111" text-anchor="middle" font-size="8" font-family="Times New Roman">AdminDashboard,</text><text x="555" y="123" text-anchor="middle" font-size="8" font-family="Times New Roman">KPIs, Roster, Modals</text>
+      </svg>
+      <div class="figure-caption">Figure 3.2 - Component hierarchy</div>
+    </div>
+
+    <h2>3.3 Database Design</h2>
+    <p>
+      MongoDB Atlas stores 7 collections (Figure 3.3 and Table 3.2). Fixed event capacity (<code>totalSpots</code>) is reconciled dynamically against confirmed bookings and active holds.
+    </p>
+    <div class="figure-box">
+      <svg width="580" height="165" viewBox="0 0 620 185" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; border:1px solid #cbd5e1; background:#fff;">
+        <rect x="14" y="10" width="135" height="72" rx="3" fill="#eff6ff" stroke="#1e3a5f"/><rect x="14" y="10" width="135" height="16" fill="#1e3a5f"/><text x="81" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">users &amp; accounts</text><text x="20" y="38" font-size="8" font-family="Times New Roman">PK _id | name, email, role</text><text x="20" y="50" font-size="8" font-family="Times New Roman">passwordHash, image</text><text x="20" y="62" font-size="8" font-family="Times New Roman">OAuth linked accounts</text>
+        <rect x="14" y="96" width="135" height="65" rx="3" fill="#fff1f2" stroke="#7c2d3e"/><rect x="14" y="96" width="135" height="16" fill="#7c2d3e"/><text x="81" y="107" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">password_resets</text><text x="20" y="125" font-size="8" font-family="Times New Roman">PK _id | email, token</text><text x="20" y="137" font-size="8" font-family="Times New Roman">expiresAt (1h), createdAt</text>
+        <rect x="220" y="10" width="175" height="78" rx="3" fill="#fefce8" stroke="#b8860b"/><rect x="220" y="10" width="175" height="16" fill="#b8860b"/><text x="307" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">bookings</text><text x="226" y="38" font-size="8" font-family="Times New Roman">PK _id | FK eventId, userId</text><text x="226" y="50" font-size="8" font-family="Times New Roman">ticketType, price, status</text><text x="226" y="62" font-size="8" font-family="Times New Roman">studentIdUrl, passId, passQrValue</text><text x="226" y="74" font-size="8" font-family="Times New Roman">razorpayOrderId, reservationId</text>
+        <rect x="220" y="100" width="175" height="65" rx="3" fill="#fefce8" stroke="#b8860b"/><rect x="220" y="100" width="175" height="16" fill="#b8860b"/><text x="307" y="111" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">reservations</text><text x="226" y="129" font-size="8" font-family="Times New Roman">PK _id | FK eventId, userId</text><text x="226" y="141" font-size="8" font-family="Times New Roman">sessionId, status, expiresAt (60s)</text>
+        <rect x="460" y="10" width="146" height="78" rx="3" fill="#ecfdf5" stroke="#065f46"/><rect x="460" y="10" width="146" height="16" fill="#065f46"/><text x="533" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">events</text><text x="466" y="38" font-size="8" font-family="Times New Roman">PK _id | title, category</text><text x="466" y="50" font-size="8" font-family="Times New Roman">date, time, location, image</text><text x="466" y="62" font-size="8" font-family="Times New Roman">spots (Num|Str), totalSpots</text>
+        <rect x="460" y="100" width="146" height="65" rx="3" fill="#f3f4f6" stroke="#334155"/><rect x="460" y="100" width="146" height="16" fill="#334155"/><text x="533" y="111" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" font-family="Times New Roman">payments</text><text x="466" y="129" font-size="8" font-family="Times New Roman">PK _id | FK eventId, userId</text><text x="466" y="141" font-size="8" font-family="Times New Roman">razorpayOrderId, status, bookingId</text>
+        <line x1="149" y1="45" x2="220" y2="45" stroke="#333"/><text x="184" y="40" text-anchor="middle" font-size="8">1:N</text>
+        <line x1="81" y1="82" x2="81" y2="96" stroke="#333"/>
+        <line x1="395" y1="45" x2="460" y2="45" stroke="#333"/><text x="427" y="40" text-anchor="middle" font-size="8">N:1</text>
+        <line x1="395" y1="125" x2="460" y2="75" stroke="#333"/><line x1="395" y1="70" x2="460" y2="125" stroke="#333"/>
+      </svg>
+      <div class="figure-caption">Figure 3.3 - ER diagram</div>
+    </div>
+
+    <p class="table-caption">Table 3.2: MongoDB Collections and Document Schemas</p>
+    <table>
+      <tr><th style="width: 19%;">Collection</th><th style="width: 49%;">Key Fields (Type)</th><th style="width: 32%;">Purpose</th></tr>
+      <tr><td><code>users</code> / <code>accounts</code></td><td><code>_id</code>, <code>name</code>, <code>email</code>, <code>passwordHash</code>, <code>role</code> ("admin"|"user"), OAuth fields</td><td>Credentials, roles, Google OAuth profiles.</td></tr>
+      <tr><td><code>events</code></td><td><code>_id</code>, <code>title</code>, <code>category</code>, <code>date</code>, <code>time</code>, <code>location</code>, <code>spots</code>, <code>totalSpots</code></td><td>Event catalog &amp; fixed capacity anchor.</td></tr>
+      <tr><td><code>reservations</code></td><td><code>_id</code>, <code>eventId</code>, <code>sessionId</code>, <code>userId</code>, <code>status</code>, <code>expiresAt</code> (Date)</td><td>Temporary 60s seat holds &amp; TTL tracking.</td></tr>
+      <tr><td><code>bookings</code></td><td><code>_id</code>, <code>eventId</code>, <code>userId</code>, <code>ticketType</code>, <code>price</code>, <code>studentIdUrl</code>, <code>passId</code>, <code>passQrValue</code></td><td>Confirmed registrations &amp; signed QR passes.</td></tr>
+      <tr><td><code>payments</code> / <code>password_resets</code></td><td><code>razorpayOrderId</code>, <code>amountPaise</code>, <code>status</code>; <code>email</code>, <code>token</code>, <code>expiresAt</code></td><td>Razorpay order records; 1h reset tokens.</td></tr>
+    </table>
+
+    <h2>3.4 API Design, 3.5 Wireframes &amp; 3.6 Security Design</h2>
+    <p class="table-caption">Table 3.3: RESTful API Endpoint Specification</p>
+    <table>
+      <tr><th style="width: 12%;">Method</th><th style="width: 31%;">Endpoint</th><th style="width: 32%;">Description</th><th style="width: 25%;">Success / Error Codes</th></tr>
+      <tr><td><code>POST</code></td><td><code>/api/auth/register</code>, <code>/forgot-password</code>, <code>/reset-password</code></td><td>User signup, 1h reset token generation, password update.</td><td>200/201; 400, 404, 409, 500</td></tr>
+      <tr><td><code>GET / POST</code></td><td><code>/api/events</code> &amp; <code>/api/events/[id]</code> (<code>GET/PUT/DEL</code>)</td><td>Public event listing/detail; admin-only create, update, delete.</td><td>200/201; 400, 401, 403, 404</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/events/availability</code> &amp; <code>/[id]/availability</code></td><td>Reconcile &amp; return bulk or single-event live spots + hold status.</td><td>200 + spots; 400, 404, 500</td></tr>
+      <tr><td><code>POST / DEL</code></td><td><code>/api/reservations</code> &amp; <code>/api/reservations/[id]</code></td><td>Create/reuse 60s spot hold; release hold and restore capacity.</td><td>200/201; 400, 404, 409 sold out</td></tr>
+      <tr><td><code>POST</code></td><td><code>/api/bookings</code>, <code>/payments/create-order</code>, <code>/verify</code></td><td>Free booking; Razorpay order + 15m hold extend; HMAC verify + pass.</td><td>200/201; 400, 401, 402, 409</td></tr>
+      <tr><td><code>GET</code></td><td><code>/api/admin/bookings</code> &amp; <code>/api/admin/stats</code></td><td>Admin-only platform registrations roster and revenue/KPIs.</td><td>200 JSON; 401, 403, 500</td></tr>
+    </table>
+
+    <div class="figure-box">
+      <svg width="580" height="105" viewBox="0 0 620 115" xmlns="http://www.w3.org/2000/svg" style="max-width:100%; border:1px solid #cbd5e1; background:#fff;">
+        <rect x="8" y="8" width="196" height="98" rx="3" fill="#fffdf8" stroke="#333"/>
+        <rect x="8" y="8" width="196" height="16" fill="#e5e7eb" stroke="#333"/><text x="106" y="19" text-anchor="middle" font-size="8" font-weight="bold" font-family="Times New Roman">Home (/): Hero + Collage + Search</text>
+        <rect x="16" y="30" width="180" height="24" fill="#f5f0e6" stroke="#999"/><text x="106" y="45" text-anchor="middle" font-size="8" font-family="Times New Roman">Hero CTA | + Add Event (Admin)</text>
+        <rect x="16" y="60" width="56" height="38" fill="#fff" stroke="#666"/><text x="44" y="81" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Card 1</text>
+        <rect x="78" y="60" width="56" height="38" fill="#fff" stroke="#666"/><text x="106" y="81" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Card 2</text>
+        <rect x="140" y="60" width="56" height="38" fill="#fff" stroke="#666"/><text x="168" y="81" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Card 3</text>
+
+        <rect x="212" y="8" width="196" height="98" rx="3" fill="#fffdf8" stroke="#333"/>
+        <rect x="212" y="8" width="196" height="16" fill="#e5e7eb" stroke="#333"/><text x="310" y="19" text-anchor="middle" font-size="8" font-weight="bold" font-family="Times New Roman">Detail (/events/[id]): Hold + Book</text>
+        <rect x="220" y="30" width="90" height="68" fill="#f9fafb" stroke="#999"/><text x="265" y="66" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Event Info + Spots</text>
+        <rect x="315" y="30" width="85" height="24" fill="#fef3c7" stroke="#b8860b"/><text x="357" y="45" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Timer (0:58)</text>
+        <rect x="315" y="58" width="85" height="40" fill="#7c2d3e"/><text x="357" y="81" text-anchor="middle" font-size="7.5" fill="#fff" font-family="Times New Roman">PDF + Pay/Pass</text>
+
+        <rect x="416" y="8" width="196" height="98" rx="3" fill="#fffdf8" stroke="#333"/>
+        <rect x="416" y="8" width="196" height="16" fill="#e5e7eb" stroke="#333"/><text x="514" y="19" text-anchor="middle" font-size="8" font-weight="bold" font-family="Times New Roman">Admin (/admin): KPIs + Roster</text>
+        <rect x="424" y="30" width="180" height="20" fill="#f3f4f6" stroke="#666"/><text x="514" y="43" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Events | Bookings | Revenue | Users</text>
+        <rect x="424" y="56" width="180" height="42" fill="#fff" stroke="#666"/><text x="514" y="80" text-anchor="middle" font-size="7.5" font-family="Times New Roman">Events CRUD Cards / Registrations + PDF</text>
+      </svg>
+      <div class="figure-caption">Figure 3.4 - UI Wireframes (Home Grid, Event Detail &amp; Timer, Admin Center)</div>
+    </div>
+
+    <p>
+      <strong>Security &amp; Validation (3.6):</strong> Client inputs validate HTML5 formats while backend routes enforce <code>EMAIL_REGEX</code>, <code>ObjectId.isValid</code>, 5 MB PDF checks, <code>auth()</code> + <code>isAdmin(session)</code> RBAC locks, bfcache <code>no-store</code> headers in <code>proxy.js</code>, <code>.env</code> secret isolation, and <code>crypto.timingSafeEqual</code> HMAC signature verification.
+    </p>
+
+    <!-- CHAPTER 4 -->
+    <div class="page-break"></div>
+    <h1>4. Implementation</h1>
+
+    <h2>4.1 Project Structure</h2>
+    <pre><code>campusEvents/
+├── app/ (admin/, dashboard/, events/[id]/, forgot-password/, reset-password/, login/, signup/, api/*)
+├── components/ (admin/, auth/, dashboard/, events/, home/, layout/, providers/, ui/)
+├── lib/ (cloudinary.js, create-booking.js, event-constants.js, events.js, mongodb.js, passes.js, razorpay.js, rbac.js, reservations.js)
+├── public/theme-init.js | scripts/test-all-features.mjs | auth.js | proxy.js | package.json</code></pre>
+
+    <h2>4.2 Frontend, 4.3 Backend &amp; 4.4 Database Implementation</h2>
+    <p>
+      Reusable components (<code>Button</code>, <code>AuthCard</code>, <code>ThemeToggle</code>) share CSS custom properties via Tailwind v4. <code>EventGrid.js</code> polls <code>/api/events/availability</code> every 4 seconds via <code>useEffect</code>, while <code>EventDetailClient.js</code> protects initial hold calls with <code>holdInFlightRef</code> and omits destructive unload cancellation so page refreshes seamlessly resume the countdown in <code>ReservationTimer.js</code>. Confirmed bookings render an offscreen 1080&times;1920 HTML5 <code>&lt;canvas&gt;</code> pass for instant PNG download.
+    </p>
+    <p>
+      On the backend, Route Handlers process multipart PDF uploads via Cloudinary streams, extend payment holds by 15 minutes during Razorpay checkout, and verify HMAC signatures before persisting bookings. <code>lib/mongodb.js</code> caches a singleton <code>MongoClient</code> with IPv4 DNS ordering, and <code>reconcileEventSpots()</code> in <code>lib/reservations.js</code> maintains exact availability:
+    </p>
+    <pre><code>const confirmedCount = await db.collection(BOOKINGS).countDocuments({ eventId: eventObjectId, status: "confirmed" });
+const activeHoldsCount = await db.collection(RESERVATIONS).countDocuments({
+  eventId: eventObjectId, status: "active", expiresAt: { $gt: now },
+});
+const availableSpots = Math.max(0, totalSpots - confirmedCount - activeHoldsCount);
+await db.collection(EVENTS).updateOne({ _id: eventObjectId }, { $set: { spots: availableSpots, totalSpots } });</code></pre>
+
+    <h2>4.5 Authentication &amp; Authorisation</h2>
+    <p>
+      NextAuth v5 combines <code>Credentials</code> (salted <code>bcryptjs</code>, 12 rounds) and <code>Google</code> OAuth with JWT sessions in <code>auth.js</code>. <code>lib/rbac.js</code> resolves <code>role === "admin"</code> and the <code>ADMIN_EMAILS</code> whitelist across sessions and APIs. Self-service password recovery issues 32-byte tokens stored in <code>password_resets</code> (1h expiry) and clears them immediately upon reset.
+    </p>
+
+    <h2>4.6 Version Control, 4.7 AI Tools &amp; 4.8 Challenges Faced</h2>
+    <p class="table-caption">Table 4.1: Version Control and Deployment Summary</p>
+    <table>
+      <tr><th style="width: 30%;">Item</th><th>Details</th></tr>
+      <tr><td>Repository &amp; Commits</td><td>https://github.com/rishabhraturi05/campusEvents (9 commits on <code>main</code> + local RBAC/reset updates)</td></tr>
+      <tr><td>Hosting &amp; Local Run</td><td>Vercel (https://campus-events-one.vercel.app); local: <code>npm install</code> then <code>npm run dev</code></td></tr>
+    </table>
+
+    <p class="table-caption">Table 4.2: Use of AI Tools and External Help</p>
+    <table>
+      <tr><th style="width: 28%;">Tool / Source</th><th style="width: 44%;">Used For</th><th style="width: 28%;">Extent</th></tr>
+      <tr><td>Antigravity AI Assistant</td><td>RBAC, seat reconciliation engineering, Turbopack debugging, report formatting</td><td>Major assistance</td></tr>
+      <tr><td>Official Docs, Unsplash, QRServer</td><td>Next.js/Auth.js/Razorpay/MongoDB references, collage imagery, QR API</td><td>Reference &amp; assets</td></tr>
+    </table>
+
+    <p class="table-caption">Table 4.3: Challenges Faced and Solutions</p>
+    <table>
+      <tr><th style="width: 42%;">Challenge</th><th style="width: 58%;">How It Was Solved</th></tr>
+      <tr><td>Seats reset to full on reload and dropped by 2 in other browsers under React StrictMode.</td><td>Removed <code>pagehide</code> deletion, added <code>holdInFlightRef</code>, issued session cookies early in <code>proxy.js</code>, and enforced <code>reconcileEventSpots()</code>.</td></tr>
+      <tr><td>Turbopack client leak: <code>Can't resolve 'fs'/'tls'</code> and <code>next/headers</code> error.</td><td><code>AdminEventFormModal.js</code> imported from server-only <code>lib/events.js</code>; extracted constants into <code>lib/event-constants.js</code>.</td></tr>
+      <tr><td>Next.js 16 <code>middleware.js</code> deprecation, React 19 ESLint effect rule, &amp; LCP warnings.</td><td>Migrated to <code>proxy.js</code>, keyed <code>EventFormInner</code> modal form, added <code>data-scroll-behavior="smooth"</code> and image <code>priority</code>.</td></tr>
+    </table>
+
+    <!-- CHAPTER 5 -->
+    <div class="page-break"></div>
+    <h1>5. Testing and Results</h1>
+
+    <h2>5.1 Testing Approach &amp; 5.2 Test Cases</h2>
+    <p>
+      Verification combined an automated 19-case Node.js HTTP integration runner (<code>scripts/test-all-features.mjs</code>) against MongoDB Atlas, ESLint 9 static analysis, Next.js production builds, and manual multi-browser verification. Table 5.1 maps all 16 test cases directly to FR1&ndash;FR12.
+    </p>
+    <p class="table-caption">Table 5.1: Functional and Integration Test Cases (T1&ndash;T16)</p>
+    <table>
+      <tr><th style="width: 6%;">ID</th><th style="width: 7%;">Req</th><th style="width: 28%;">Test Description</th><th style="width: 21%;">Input</th><th style="width: 15%;">Expected</th><th style="width: 15%;">Actual</th><th style="width: 8%;">Result</th></tr>
+      <tr><td>T1/T2</td><td>FR1</td><td>Register valid user / short password</td><td>Valid creds / <code>"short"</code></td><td>201 / 400</td><td>201 / 400</td><td>Pass</td></tr>
+      <tr><td>T3</td><td>FR2</td><td>Authenticated user hits <code>/login</code></td><td>Auth session cookie</td><td>Redirect to <code>/</code></td><td>307 Redirect</td><td>Pass</td></tr>
+      <tr><td>T4/T5</td><td>FR3</td><td>Forgot-password &amp; reset password</td><td>Registered email + token</td><td>200 + updated</td><td>200 Passed</td><td>Pass</td></tr>
+      <tr><td>T6</td><td>FR4</td><td>Home SSR &amp; bulk availability API</td><td><code>GET /</code> &amp; <code>/api/events</code></td><td>200 + cookie</td><td>200 Passed</td><td>Pass</td></tr>
+      <tr><td>T7</td><td>FR5</td><td>Create spot reservation hold</td><td><code>POST /api/reservations</code></td><td>201 (108 &rarr; 107)</td><td>201 (107)</td><td>Pass</td></tr>
+      <tr><td>T8</td><td>FR5</td><td>Reload / duplicate hold (Session A)</td><td>Repeat POST same cookie</td><td>Reuse hold (107)</td><td>Same ID, 107</td><td>Pass</td></tr>
+      <tr><td>T9</td><td>FR6</td><td>Another browser checks availability</td><td><code>GET</code> Session B cookie</td><td>107 (1 less)</td><td>107, hold=false</td><td>Pass</td></tr>
+      <tr><td>T10</td><td>FR6</td><td>Release hold restores capacity</td><td><code>DELETE /api/reservations/:id</code></td><td>200 (108 spots)</td><td>200 (108)</td><td>Pass</td></tr>
+      <tr><td>T11</td><td>FR7</td><td>Open walk-in event details</td><td><code>"Walk-in registration"</code></td><td>Info-only UI</td><td>No hold/pay</td><td>Pass</td></tr>
+      <tr><td>T12</td><td>FR8</td><td>Student booking missing PDF</td><td><code>student</code>, no file</td><td>400 PDF req</td><td>400 Bad Req</td><td>Pass</td></tr>
+      <tr><td>T13</td><td>FR9</td><td>Direct free booking API on paid tier; tampered signature</td><td><code>price&gt;0</code> / bad HMAC</td><td>402 / 400 Failed</td><td>402 / 400</td><td>Pass</td></tr>
+      <tr><td>T14</td><td>FR10/11</td><td>Valid pass PNG &amp; deleted-event dashboard alert</td><td>Confirm pay / delete event</td><td>PNG + deleted badge</td><td>Verified</td><td>Pass</td></tr>
+      <tr><td>T15</td><td>FR12</td><td>Unauth/non-admin hits <code>POST /api/events</code> &amp; <code>/api/admin/*</code></td><td>No admin role</td><td>401 / 403</td><td>401 / 403</td><td>Pass</td></tr>
+      <tr><td>T16</td><td>All</td><td>ESLint &amp; Next.js Turbopack production build</td><td><code>npm run lint &amp;&amp; build</code></td><td>Exit 0, 0 errs</td><td>0 errs, 13 routes</td><td>Pass</td></tr>
+    </table>
+
+    <h2>5.3 API Testing Evidence</h2>
+    <pre><code>node scripts/test-all-features.mjs (Target: http://localhost:3000)
+• Home Page (GET /), Events API, Availability APIs, Reservation Hold &amp; Reload Idempotency... PASSED ✓
+• Session B Consistency (exactly 1 less seat), Hold Release (restored), Auth/Reset Flows... PASSED ✓
+• RBAC Guards (POST /api/events, GET /api/admin/bookings, GET /api/admin/stats -&gt; 403)... PASSED ✓
+• Dynamic/Static Routes (/events/:id, /login, /signup, /forgot-password, /reset-password)... PASSED ✓
+Results: 19 Passed, 0 Failed</code></pre>
+
+    <h2>5.4 Screenshots of the Application</h2>
+    <p class="table-caption">Table 5.2: Application Screenshots Catalogue</p>
+    <table>
+      <tr><th style="width: 14%;">Figure</th><th style="width: 30%;">Page / Feature</th><th style="width: 56%;">Description</th></tr>
+      <tr><td>5.1 / 5.2</td><td>Home (<code>/</code>) &amp; Detail (<code>/events/[id]</code>)</td><td>Hero collage, live seat grid, 60s hold timer, PDF upload &amp; Razorpay UI.</td></tr>
+      <tr><td>5.3 / 5.4</td><td>Dashboard (<code>/dashboard</code>) &amp; Admin (<code>/admin</code>)</td><td>QR pass PNG export, deleted-event notice, KPIs, and registrations PDF table.</td></tr>
+    </table>
+    <div class="screenshot-grid">
+      <div class="screenshot-card">
+        <div class="screenshot-placeholder">[Insert Screenshot: Home Page &amp; Live Grid]</div>
+        <div class="figure-caption">Figure 5.1 - Home page and live discovery grid</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-placeholder">[Insert Screenshot: Event Detail &amp; 60s Hold Timer]</div>
+        <div class="figure-caption">Figure 5.2 - Event detail &amp; active seat hold timer</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-placeholder">[Insert Screenshot: Dashboard Deleted-Event Notice]</div>
+        <div class="figure-caption">Figure 5.3 - Dashboard &amp; deleted-event badge</div>
+      </div>
+      <div class="screenshot-card">
+        <div class="screenshot-placeholder">[Insert Screenshot: Admin Center &amp; Registrations]</div>
+        <div class="figure-caption">Figure 5.4 - Admin control center &amp; PDF roster</div>
+      </div>
+    </div>
+
+    <h2>5.5 Results &amp; 5.6 Known Issues</h2>
+    <p class="table-caption">Table 5.3: Evaluation of Project Objectives</p>
+    <table>
+      <tr><th style="width: 58%;">Objective</th><th style="width: 14%;">Status</th><th style="width: 28%;">Remarks</th></tr>
+      <tr><td>Next.js 16 / React 19 campus discovery &amp; theme UI</td><td>Met</td><td>All 13 routes compile with zero lint errors.</td></tr>
+      <tr><td>Atomic, reload-safe 60s holds with multi-browser consistency</td><td>Met</td><td>19/19 integration cases passed live.</td></tr>
+      <tr><td>Auth.js, RBAC, Cloudinary PDFs, Razorpay HMAC &amp; QR PNG passes</td><td>Met</td><td>Enforced server-side across all protected flows.</td></tr>
+    </table>
+    <p>
+      <strong>Known Issues:</strong> (1) No external SMTP provider is wired, so password reset links log/display directly without outbound email; (2) Razorpay operates in test mode without async webhook recovery; (3) QR pass verification scanner UI at venue gates remains future work.
+    </p>
+
+    <!-- CHAPTER 6, 7, 8, 9 -->
+    <h1>6. Team Contribution</h1>
+    <p>
+      <strong>Individual project &mdash; all work done by Rishabh Raturi</strong> (<span class="placeholder-note">[Enter Roll No.]</span>), covering UI components, Next.js APIs, MongoDB reconciliation, RBAC, payment/Cloudinary integration, testing, and documentation across 9 commits on <code>main</code>.
+    </p>
+
+    <h1>7. Conclusion and Future Scope</h1>
+    <p>
+      <strong>7.1 Conclusion:</strong> CampusEvents transforms fragile form-based campus registrations into a production-ready platform featuring deterministic seat reconciliation, 60-second reload-safe holds, RBAC, Cloudinary student ID verification, Razorpay HMAC checkout, and downloadable QR passes. Building the project solidified practical engineering skills in Next.js App Router SSR/CSR boundaries, MongoDB concurrency serialization, cryptographic signing, and automated multi-client testing.
+    </p>
+    <ul>
+      <li><strong>7.2 Learning Outcomes:</strong> App Router &amp; React 19 hooks; deterministic database concurrency; bcrypt/JWT/RBAC &amp; bfcache security; Razorpay/Cloudinary SDK integration; reproducible Node.js API integration testing.</li>
+      <li><strong>7.3 Future Scope:</strong> Mobile camera QR gate check-in scanner; automated email &amp; <code>.ics</code> pass delivery; waitlist queueing; CSV roster export &amp; Razorpay webhooks; GitHub Actions Playwright CI/CD.</li>
+    </ul>
+
+    <h1>8. References</h1>
+    <ol style="font-size: 9.8pt; line-height: 1.3;">
+      <li>Vercel Inc., &ldquo;Next.js 16 Docs &ndash; App Router &amp; Proxy,&rdquo; 2026. Available: https://nextjs.org/docs.</li>
+      <li>Meta Platforms, &ldquo;React 19 Documentation,&rdquo; 2026. Available: https://react.dev.</li>
+      <li>Auth.js Maintainers, &ldquo;Auth.js v5 &amp; MongoDB Adapter,&rdquo; 2026. Available: https://authjs.dev.</li>
+      <li>MongoDB, Inc., &ldquo;MongoDB Node.js Driver v6 Docs,&rdquo; 2026. Available: https://www.mongodb.com/docs/drivers/node/current/.</li>
+      <li>Razorpay &amp; Cloudinary Docs, &ldquo;Orders Signature Verify &amp; Raw Uploads,&rdquo; 2026. Available: https://razorpay.com/docs/ | https://cloudinary.com/documentation.</li>
+      <li>OWASP Foundation &amp; GoQR.me, &ldquo;Password Storage Cheat Sheet &amp; QR API,&rdquo; 2026. Available: https://cheatsheetseries.owasp.org | https://goqr.me/api/.</li>
+    </ol>
+
+    <h1>9. Appendices</h1>
+    <p style="text-align: left;">
+      <strong>Appendix A (Setup &amp; <code>.env.example</code>):</strong> Clone <code>https://github.com/rishabhraturi05/campusEvents.git</code>, run <code>npm install</code>, set <code>MONGODB_URI</code>, <code>MONGODB_DB</code>, <code>AUTH_SECRET</code>, <code>AUTH_URL</code>, <code>GOOGLE_CLIENT_ID/SECRET</code>, <code>CLOUDINARY_*</code>, <code>RAZORPAY_KEY_ID/SECRET</code>, <code>TICKET_PRICE_*</code>, <code>RESERVATION_TTL_MS=60000</code>, and <code>ADMIN_EMAILS</code> in <code>.env</code>, then run <code>npm run dev</code>.
+    </p>
+    <p style="text-align: left;">
+      <strong>Appendix B (<code>curl</code> Checks):</strong> <code>curl -s http://localhost:3000/api/events</code> | <code>curl -X POST http://localhost:3000/api/reservations -H "Content-Type: application/json" -d "{\"eventId\":\"&lt;id&gt;\"}"</code> | <code>curl -i http://localhost:3000/api/admin/stats</code>.
+    </p>
+    <p style="margin-bottom: 3pt;"><strong>Appendix C (Selected Core Snippet &ndash; <code>lib/rbac.js</code> &amp; <code>lib/passes.js</code>):</strong></p>
+    <pre><code>// lib/rbac.js
+export function isAdmin(s) {
+  if (!s) return false;
+  if ((s.role || s.user?.role) === "admin") return true;
+  const email = (s.email || s.user?.email || "").toLowerCase().trim();
+  return (process.env.ADMIN_EMAILS || "").split(",").map(e =&gt; e.toLowerCase().trim()).includes(email);
+}
+// lib/passes.js
+export function buildPassData({ bookingId, eventId, userId, ticketType, createdAt }) {
+  const payload = toBase64Url(JSON.stringify({ bookingId, eventId, userId, ticketType, issuedAt: createdAt }));
+  const sig = crypto.createHmac("sha256", process.env.PASS_SECRET || process.env.AUTH_SECRET).update(payload).digest("hex");
+  return { passId: `PASS-${bookingId.slice(-8).toUpperCase()}`, qrValue: `campusevents://pass/${payload}.${sig}`, signature: sig };
+}</code></pre>
+    <p style="text-align: left;">
+      <strong>Appendices D&ndash;F (Screenshots, Links &amp; Declaration):</strong> Additional dark-mode/mobile screenshots are indexed with Sec. 5.4; GitHub: <code>https://github.com/rishabhraturi05/campusEvents</code>; Demo Video: <span class="placeholder-note">[Enter Demo Video URL]</span>. I declare that this report and source code are my original work for CS1303 at NIT Warangal, with all external libraries duly cited.
+    </p>
+  </div>
+</body>
+</html>

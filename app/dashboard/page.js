@@ -5,6 +5,8 @@ import PageShell from "@/components/layout/PageShell";
 import BookingsDashboard from "@/components/dashboard/BookingsDashboard";
 import { getDb } from "@/lib/mongodb";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "My bookings",
   description: "View your previous bookings and download event passes.",
@@ -57,27 +59,48 @@ export default async function DashboardPage() {
     .sort({ createdAt: -1 })
     .toArray();
 
-  const bookings = docs.map((doc) => ({
-    id: doc._id.toString(),
-    eventId: toIdString(doc.eventId),
-    eventTitle: doc.eventTitle ?? "Event",
-    ticketType: doc.ticketType ?? "non-student",
-    ticketTypeLabel: mapTicketType(doc.ticketType),
-    price: Number(doc.price ?? 0),
-    status: mapStatus(doc.status),
-    paymentStatus: mapPaymentStatus(doc.paymentStatus),
-    userName: doc.userName ?? session.user.name ?? null,
-    userEmail: doc.userEmail ?? session.user.email ?? null,
-    createdAt: doc.createdAt?.toISOString?.() ?? null,
-    pass: doc.passId
-      ? {
-          id: doc.passId,
-          issuedAt: doc.passIssuedAt?.toISOString?.() ?? null,
-          qrImageUrl: doc.passQrImageUrl ?? null,
-          qrValue: doc.passQrValue ?? null,
-        }
-      : null,
-  }));
+  // Check which events still exist in the database
+  const validEventObjectIds = docs
+    .map((doc) => doc.eventId)
+    .filter((id) => id && ObjectId.isValid(id))
+    .map((id) => new ObjectId(id));
+
+  let existingEventIds = new Set();
+  if (validEventObjectIds.length > 0) {
+    const existingEvents = await db
+      .collection("events")
+      .find({ _id: { $in: validEventObjectIds } }, { projection: { _id: 1 } })
+      .toArray();
+    existingEventIds = new Set(existingEvents.map((e) => e._id.toString()));
+  }
+
+  const bookings = docs.map((doc) => {
+    const eventIdStr = toIdString(doc.eventId);
+    const eventExists = eventIdStr ? existingEventIds.has(eventIdStr) : false;
+
+    return {
+      id: doc._id.toString(),
+      eventId: eventIdStr,
+      eventTitle: doc.eventTitle ?? "Event",
+      eventExists,
+      ticketType: doc.ticketType ?? "non-student",
+      ticketTypeLabel: mapTicketType(doc.ticketType),
+      price: Number(doc.price ?? 0),
+      status: !eventExists ? "Event Deleted" : mapStatus(doc.status),
+      paymentStatus: mapPaymentStatus(doc.paymentStatus),
+      userName: doc.userName ?? session.user.name ?? null,
+      userEmail: doc.userEmail ?? session.user.email ?? null,
+      createdAt: doc.createdAt?.toISOString?.() ?? null,
+      pass: doc.passId
+        ? {
+            id: doc.passId,
+            issuedAt: doc.passIssuedAt?.toISOString?.() ?? null,
+            qrImageUrl: doc.passQrImageUrl ?? null,
+            qrValue: doc.passQrValue ?? null,
+          }
+        : null,
+    };
+  });
 
   return (
     <PageShell>

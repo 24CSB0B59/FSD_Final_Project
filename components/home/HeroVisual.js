@@ -33,14 +33,8 @@ export default function HeroVisual() {
       className="collage-board relative mx-auto h-[360px] w-full max-w-[340px] sm:h-[400px] sm:max-w-[380px] lg:ml-auto"
       aria-hidden
     >
-      {/* Soft backdrop shape */}
-      {/* <div
-        className="absolute inset-4 bg-[var(--bg-secondary)] opacity-80"
-        style={{ clipPath: "polygon(0 8%, 100% 0%, 96% 100%, 4% 92%)" }}
-      /> */}
-
-      {COLLAGE.map((item, i) => (
-        <CollagePiece key={item.label} {...item} priority={i === 0} />
+      {COLLAGE.map((item) => (
+        <CollagePiece key={item.label} {...item} priority />
       ))}
 
       {/* Solid accent shard — no photo, breaks the grid */}
@@ -53,16 +47,11 @@ export default function HeroVisual() {
         </p>
         <p className="font-display text-lg leading-tight text-[#f5f0e6]">Diversity</p>
       </div>
-
-      {/* Gold sliver between layers */}
-      {/* <div
-        className="absolute right-[30%] top-[42%] z-50 h-14 w-[2px] rotate-[25deg] bg-[var(--accent-gold)]"
-      /> */}
     </div>
   );
 }
 
-function CollagePiece({ src, label, clip, className, priority }) {
+function CollagePiece({ src, clip, className, priority }) {
   return (
     <div className={`collage-tile group/tile ${className}`}>
       <div className="h-full w-full transition-[clip-path] duration-500" style={{ clipPath: clip }}>
@@ -76,8 +65,6 @@ function CollagePiece({ src, label, clip, className, priority }) {
             priority={priority}
           />
           <div className="absolute inset-0 bg-gradient-to-t transition-opacity duration-500" />
-          <span className="absolute bottom-2.5 left-2.5 font-display text-sm font-semibold tracking-wide text-[#f5f0e6] transition-all duration-500 group-hover/tile:translate-x-0.5 group-hover/tile:tracking-wider">
-          </span>
         </div>
       </div>
     </div>

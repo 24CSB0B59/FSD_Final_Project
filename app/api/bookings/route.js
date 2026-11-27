@@ -63,7 +63,7 @@ export async function POST(req) {
 
     if (isNumericSpots(event.spots) && !walkIn) {
       if (!reservationId || typeof reservationId !== "string") {
-        const active = await getActiveReservationForSession(eventId, browserSessionId);
+        const active = await getActiveReservationForSession(eventId, browserSessionId, session.user.id);
         if (active) {
           reservationId = active._id.toString();
         }

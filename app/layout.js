@@ -1,4 +1,5 @@
 import { Playfair_Display, Source_Sans_3 } from "next/font/google";
+import Script from "next/script";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import AuthSessionProvider from "@/components/providers/SessionProvider";
 import "./globals.css";
@@ -29,10 +30,22 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${playfair.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <head>
-        <script src="/theme-init.js" />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`
+            (function () {
+              try {
+                var t = localStorage.getItem("campus-events-theme");
+                if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+                  document.documentElement.classList.add("dark");
+                }
+              } catch (e) {}
+            })();
+          `}
+        </Script>
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider>

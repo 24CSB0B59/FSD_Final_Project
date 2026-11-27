@@ -130,6 +130,7 @@ export async function POST(req) {
         studentIdPublicId: payment.studentIdPublicId,
         razorpayOrderId: orderId,
         razorpayPaymentId: paymentId,
+        allowGraceExpiry: true, // Payment succeeded, grace period for hold consumption
       });
     } catch (err) {
       if (err instanceof BookingError) {

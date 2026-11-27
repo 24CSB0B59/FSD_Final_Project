@@ -17,7 +17,14 @@ const CATEGORY_ICONS = {
   Career: "💼",
 };
 
-export default function EventCard({ event, index = 0, liveSpots }) {
+export default function EventCard({
+  event,
+  index = 0,
+  liveSpots,
+  isAdmin = false,
+  onEdit,
+  onDelete,
+}) {
   const gradient = CATEGORY_STYLES[event.category] ?? CATEGORY_STYLES.Academic;
   const icon = CATEGORY_ICONS[event.category] ?? "📅";
   const stagger = Math.min(index + 1, 6);
@@ -33,9 +40,16 @@ export default function EventCard({ event, index = 0, liveSpots }) {
         <span className="absolute right-4 top-4 text-3xl opacity-90 transition-transform duration-300 group-hover:scale-110">
           {icon}
         </span>
-        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-          {event.category}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+            {event.category}
+          </span>
+          {isAdmin && (
+            <span className="rounded-full bg-[var(--accent-gold)] px-2.5 py-0.5 text-[10px] font-bold text-slate-900 uppercase tracking-wider">
+              Admin
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
@@ -61,12 +75,34 @@ export default function EventCard({ event, index = 0, liveSpots }) {
           </li>
         </ul>
 
-        <Link
-          href={`/events/${event.id}`}
-          className="mt-5 block w-full rounded-xl border border-[var(--border-strong)] py-2.5 text-center text-sm font-medium text-[var(--text-primary)] transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-secondary)] hover:text-[var(--accent)]"
-        >
-          View details
-        </Link>
+        <div className={`mt-5 flex items-center gap-2`}>
+          <Link
+            href={`/events/${event.id}`}
+            className="flex-1 rounded-xl border border-[var(--border-strong)] py-2 text-center text-sm font-medium text-[var(--text-primary)] transition-all hover:border-[var(--accent)] hover:bg-[var(--bg-secondary)] hover:text-[var(--accent)]"
+          >
+            View details
+          </Link>
+          {isAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={() => onEdit?.(event)}
+                className="rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-3 py-2 text-xs font-semibold text-[var(--accent-gold)] hover:bg-[var(--accent-gold)]/20 transition-colors"
+                title="Edit event"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete?.(event)}
+                className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-2 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/20 transition-colors"
+                title="Delete event"
+              >
+                Delete
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </article>
   );
