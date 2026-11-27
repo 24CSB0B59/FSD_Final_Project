@@ -12,32 +12,32 @@
 | :--- | :--- |
 | **Project title** | CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform |
 | **Project type** | Individual |
-| **Student name and roll number** | Rishabh Raturi - [Enter Roll No.] |
-| **Course instructor / guide** | [Enter Course Instructor Name, Designation] |
+| **Student name and roll number** | Rishabh Shukla - 24CSB0B59 |
+| **Course instructor / guide** | Prof. Sudarshan Chakravarthy A. |
 | **Department** | Computer Science and Engineering |
-| **Academic year / semester** | [2026-27 / Semester X] |
-| **Date of submission** | 27/11/2026 |
-| **GitHub repository** | https://github.com/rishabhraturi05/campusEvents |
+| **Academic year / semester** | 2026-27 / Semester V |
+| **Date of submission** | 26/11/2026 |
+| **GitHub repository** | https://github.com/24CSB0B59/FSD_Final_Project |
 | **Live deployment (if any)** | https://campus-events-one.vercel.app (Local: http://localhost:3000) |
-| **Demo video** | [Enter Demo Video URL] |
+| **Demo video** | https://drive.google.com/file/d/1PSmpVbsSP2MQ0NAai5NsudawD1pcKoWZ/view?usp=drive_link |
 
 ---
 
 ## Certificate
 
-This is to certify that the project report titled **"CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform"** is a bonafide record of the work carried out by **Rishabh Raturi ([Enter Roll No.])** in the Department of Computer Science and Engineering, National Institute of Technology, Warangal, during the academic year **[2026-27]**, as part of the final evaluation of the course **CS1303 - Full Stack Development**.
+This is to certify that the project report titled **"CampusEvents: A Full-Stack Campus Event Discovery, High-Concurrency Seat Reservation, and Digital Ticketing Platform"** is a bonafide record of the work carried out by **Rishabh Shukla (24CSB0B59)** in the Department of Computer Science and Engineering, National Institute of Technology, Warangal, during the academic year **2026-27 (Semester V)**, as part of the final evaluation of the course **CS1303 - Full Stack Development**.
 
 | Course Instructor | Head of Department |
 | :--- | :--- |
-| [Name and signature] | [Name and signature] |
+| Prof. Sudarshan Chakravarthy A. | Rashmi Ranjan Rout |
 
-Date: 27/11/2026 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Place: Warangal
+Date: 26/11/2026 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Place: Warangal
 
 ---
 
 ## Acknowledgement
 
-I express my sincere gratitude to my course instructor, [Instructor Name], in the Department of Computer Science and Engineering at the National Institute of Technology, Warangal, for their valuable guidance, architectural feedback, and continuous encouragement throughout the development of this project under CS1303. I also thank the department laboratory staff for maintaining the development infrastructure and providing timely technical support during debugging and testing. Finally, I am grateful to my peers and the open-source developer communities behind Next.js, Auth.js, and MongoDB, whose documentation enabled the implementation of robust concurrency and security practices in this system.
+I express my sincere gratitude to my course instructor, Prof. Sudarshan Chakravarthy A., in the Department of Computer Science and Engineering at the National Institute of Technology, Warangal, for his valuable guidance, architectural feedback, and continuous encouragement throughout the development of this project under CS1303. Finally, I am grateful to the open-source developer communities behind Next.js, Auth.js, and MongoDB, whose documentation enabled the implementation of robust concurrency and security practices in this system.
 
 ---
 
